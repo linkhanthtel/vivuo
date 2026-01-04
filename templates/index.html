@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Progress Tracker</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">📚 Learning Tracker</div>
+            <div class="auth-section" id="authSection">
+                <span id="username" style="margin-right: 10px;"></span>
+                <button id="logoutBtn" class="btn btn-danger hidden">Logout</button>
+                <button id="loginBtn" class="btn btn-secondary" onclick="document.getElementById('loginModal').classList.add('active')">Login</button>
+                <button id="registerBtn" class="btn btn-primary" onclick="document.getElementById('registerModal').classList.add('active')">Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Section (shown when not authenticated) -->
+    <div id="loginSection" class="hidden">
+        <div class="container">
+            <div class="card" style="max-width: 400px; margin: 100px auto;">
+                <h2 class="card-title">Welcome to Learning Tracker</h2>
+                <p style="margin-bottom: 20px; color: var(--text-secondary);">
+                    Track your learning progress and achieve your goals!
+                </p>
+                <button class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('loginModal').classList.add('active')">
+                    Login
+                </button>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="document.getElementById('registerModal').classList.add('active')">
+                    Register
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Content (shown when authenticated) -->
+    <div id="appContent" class="hidden">
+        <div class="container">
+            <!-- Stats Section -->
+            <div id="statsContainer" class="stats-grid"></div>
+
+            <!-- Goals Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">My Learning Goals</h2>
+                    <button class="btn btn-primary" onclick="document.getElementById('goalModal').classList.add('active')">
+                        + New Goal
+                    </button>
+                </div>
+                <div id="goalsContainer" class="goals-grid">
+                    <div class="loading">Loading goals...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <button class="close" onclick="document.getElementById('loginModal').classList.remove('active')">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" name="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Register</h2>
+                <button class="close" onclick="document.getElementById('registerModal').classList.remove('active')">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" name="email" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerUsername">Username</label>
+                    <input type="text" id="registerUsername" name="username" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" name="password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div id="goalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Goal</h2>
+                <button class="close" onclick="document.getElementById('goalModal').classList.remove('active')">&times;</button>
+            </div>
+            <form id="goalForm">
+                <div class="form-group">
+                    <label for="goalTitle">Title *</label>
+                    <input type="text" id="goalTitle" name="title" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="goalDescription">Description</label>
+                    <textarea id="goalDescription" name="description" class="form-control"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="goalCategory">Category</label>
+                    <input type="text" id="goalCategory" name="category" class="form-control" placeholder="e.g., Programming, Language, Fitness">
+                </div>
+                <div class="form-group">
+                    <label for="goalTargetHours">Target Hours</label>
+                    <input type="number" id="goalTargetHours" name="target_hours" class="form-control" step="0.1" min="0" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="goalPriority">Priority</label>
+                    <select id="goalPriority" name="priority" class="form-control">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="goalDeadline">Deadline</label>
+                    <input type="date" id="goalDeadline" name="deadline" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Create Goal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Progress Modal -->
+    <div id="progressModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Log Progress</h2>
+                <button class="close" onclick="document.getElementById('progressModal').classList.remove('active')">&times;</button>
+            </div>
+            <form id="progressForm">
+                <input type="hidden" id="progressGoalId" name="goal_id">
+                <div class="form-group">
+                    <label for="progressHours">Hours Spent *</label>
+                    <input type="number" id="progressHours" name="hours_spent" class="form-control" step="0.1" min="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label for="progressNotes">Notes</label>
+                    <textarea id="progressNotes" name="notes" class="form-control" placeholder="What did you learn?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Log Progress</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
+
