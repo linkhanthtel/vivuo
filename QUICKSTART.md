@@ -64,3 +64,4 @@ Make sure the `static/` and `templates/` directories exist and contain the requi
 - Check `API_EXAMPLES.md` for API usage
 - Customize the UI in `static/css/style.css`
 
+

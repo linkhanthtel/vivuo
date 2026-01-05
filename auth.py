@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from database import get_db
 from models import User
 import os
+import hashlib
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -21,10 +22,18 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
+    # Bcrypt has a 72-byte limit, so we hash with SHA256 first if password is too long
+    # This matches the hashing logic in get_password_hash
+    if len(plain_password.encode('utf-8')) > 72:
+        plain_password = hashlib.sha256(plain_password.encode('utf-8')).hexdigest()
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
+    # Bcrypt has a 72-byte limit, so we hash with SHA256 first if password is too long
+    # This is a common workaround for bcrypt's limitation
+    if len(password.encode('utf-8')) > 72:
+        password = hashlib.sha256(password.encode('utf-8')).hexdigest()
     return pwd_context.hash(password)
 
 

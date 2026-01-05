@@ -152,3 +152,4 @@ The application is production-ready and includes:
 
 Enjoy tracking your learning progress! 🚀
 
+

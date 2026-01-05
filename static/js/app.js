@@ -76,16 +76,33 @@ async function apiCall(endpoint, options = {}) {
             headers
         });
 
-        const data = await response.json();
+        // Check if response has content
+        const contentType = response.headers.get('content-type');
+        let data;
+        
+        if (contentType && contentType.includes('application/json')) {
+            try {
+                data = await response.json();
+            } catch (jsonError) {
+                const text = await response.text();
+                console.error('JSON parse error:', jsonError, 'Response text:', text);
+                throw new Error(`Server returned invalid JSON: ${text.substring(0, 100)}`);
+            }
+        } else {
+            const text = await response.text();
+            data = { detail: text || `HTTP ${response.status}: ${response.statusText}` };
+        }
 
         if (!response.ok) {
-            throw new Error(data.detail || 'An error occurred');
+            const errorMessage = data.detail || data.message || `HTTP ${response.status}: ${response.statusText}`;
+            throw new Error(errorMessage);
         }
 
         return data;
     } catch (error) {
         console.error('API Error:', error);
-        showAlert(error.message, 'error');
+        const errorMessage = error.message || 'An error occurred';
+        showAlert(errorMessage, 'error');
         throw error;
     }
 }
