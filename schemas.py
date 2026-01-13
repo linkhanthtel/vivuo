@@ -1,12 +1,14 @@
 from pydantic import BaseModel, EmailStr
 from datetime import datetime
 from typing import Optional, List
+from models import UserRole
 
 
 # User Schemas
 class UserBase(BaseModel):
-    email: EmailStr
     username: str
+    email: EmailStr
+    role: UserRole = UserRole.USER
 
 
 class UserCreate(UserBase):
@@ -15,8 +17,8 @@ class UserCreate(UserBase):
 
 class UserResponse(UserBase):
     id: int
-    created_at: datetime
     is_active: bool
+    created_at: datetime
 
     class Config:
         from_attributes = True
@@ -26,85 +28,91 @@ class UserResponse(UserBase):
 class Token(BaseModel):
     access_token: str
     token_type: str
+    user: UserResponse
 
 
-class TokenData(BaseModel):
-    username: Optional[str] = None
-
-
-# Goal Schemas
-class GoalBase(BaseModel):
-    title: str
+# Category Schemas
+class CategoryBase(BaseModel):
+    name: str
     description: Optional[str] = None
-    category: Optional[str] = None
-    target_hours: Optional[float] = 0.0
-    priority: Optional[str] = "medium"
-    deadline: Optional[datetime] = None
 
 
-class GoalCreate(GoalBase):
+class CategoryCreate(CategoryBase):
     pass
 
 
-class GoalUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    category: Optional[str] = None
-    target_hours: Optional[float] = None
-    current_hours: Optional[float] = None
-    status: Optional[str] = None
-    priority: Optional[str] = None
-    deadline: Optional[datetime] = None
-
-
-class GoalResponse(GoalBase):
+class CategoryResponse(CategoryBase):
     id: int
-    current_hours: float
-    status: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# Product Schemas
+class ProductBase(BaseModel):
+    name: str
+    price: float
+    cost: float
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    quantity: int = 0
+    category_id: Optional[int] = None
+
+
+class ProductCreate(ProductBase):
+    pass  # SKU will be auto-generated
+
+
+class ProductUpdate(BaseModel):
+    name: Optional[str] = None
+    price: Optional[float] = None
+    cost: Optional[float] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    quantity: Optional[int] = None
+    category_id: Optional[int] = None
+
+
+class ProductResponse(ProductBase):
+    id: int
+    sku: str
     created_at: datetime
     updated_at: Optional[datetime] = None
-    user_id: int
+    category: Optional[CategoryResponse] = None
 
     class Config:
         from_attributes = True
 
 
-# Progress Log Schemas
-class ProgressLogBase(BaseModel):
-    hours_spent: float
-    notes: Optional[str] = None
-    date: Optional[datetime] = None
+# Transaction Schemas
+class TransactionItemCreate(BaseModel):
+    product_id: int
+    quantity: int
 
 
-class ProgressLogCreate(ProgressLogBase):
-    goal_id: int
+class TransactionCreate(BaseModel):
+    items: List[TransactionItemCreate]
 
 
-class ProgressLogResponse(ProgressLogBase):
+class TransactionItemResponse(BaseModel):
     id: int
-    created_at: datetime
-    goal_id: int
-    user_id: int
+    product_id: int
+    quantity: int
+    price: float
+    subtotal: float
+    product_name: Optional[str] = None  # Will be populated from relationship
 
     class Config:
         from_attributes = True
 
 
-# AI Schemas
-class AIInsightRequest(BaseModel):
-    goal_id: Optional[int] = None
-    query: Optional[str] = None
+class TransactionResponse(BaseModel):
+    id: int
+    user_id: int
+    total_amount: float
+    created_at: datetime
+    items: List[TransactionItemResponse]
 
-
-class AIInsightResponse(BaseModel):
-    insights: List[str]
-    suggestions: List[str]
-    summary: Optional[str] = None
-
-
-# Webhook Schemas
-class WebhookPayload(BaseModel):
-    event: str
-    data: dict
-    timestamp: Optional[datetime] = None
-
+    class Config:
+        from_attributes = True

@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./learning_tracker.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./pos_system.db")
 
 # For SQLite, we need to add check_same_thread=False
 if DATABASE_URL.startswith("sqlite"):
@@ -33,4 +33,3 @@ def get_db():
 def init_db():
     """Initialize database tables"""
     Base.metadata.create_all(bind=engine)
-
