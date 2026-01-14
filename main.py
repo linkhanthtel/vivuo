@@ -24,6 +24,8 @@ class Product(Base):
     price = Column(Float, nullable=False)
     description = Column(String, nullable=True)
     stock = Column(Integer, default=0)
+    category = Column(String, nullable=True)
+    image_url = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     order_items = relationship("OrderItem", back_populates="product")
@@ -60,6 +62,8 @@ class ProductCreate(BaseModel):
     price: float
     description: Optional[str] = None
     stock: int = 0
+    category: Optional[str] = None
+    image_url: Optional[str] = None
 
 class ProductResponse(BaseModel):
     id: int
@@ -67,6 +71,8 @@ class ProductResponse(BaseModel):
     price: float
     description: Optional[str]
     stock: int
+    category: Optional[str]
+    image_url: Optional[str]
     
     class Config:
         from_attributes = True
