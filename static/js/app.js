@@ -2,6 +2,8 @@ const API_BASE = '/api';
 
 let products = [];
 let cart = [];
+let editingProductId = null;
+let filteredProducts = [];
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,8 +11,12 @@ document.addEventListener('DOMContentLoaded', () => {
     loadOrders();
     
     document.getElementById('productForm').addEventListener('submit', handleAddProduct);
+    document.getElementById('editProductForm').addEventListener('submit', handleUpdateProduct);
     document.getElementById('checkoutBtn').addEventListener('click', handleCheckout);
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
+    document.getElementById('categoryFilter').addEventListener('change', filterAndSortProducts);
+    document.getElementById('sortBy').addEventListener('change', filterAndSortProducts);
+    document.getElementById('searchProducts').addEventListener('input', filterAndSortProducts);
 });
 
 // Product Management
@@ -18,10 +24,62 @@ async function loadProducts() {
     try {
         const response = await fetch(`${API_BASE}/products`);
         products = await response.json();
-        renderProducts();
+        updateCategoryFilter();
+        filterAndSortProducts();
     } catch (error) {
         console.error('Error loading products:', error);
     }
+}
+
+function updateCategoryFilter() {
+    const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
+    const filterSelect = document.getElementById('categoryFilter');
+    const currentValue = filterSelect.value;
+    
+    // Clear and add options
+    filterSelect.innerHTML = '<option value="">All Categories</option>';
+    categories.forEach(category => {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+        filterSelect.appendChild(option);
+    });
+    
+    // Restore previous selection
+    filterSelect.value = currentValue;
+}
+
+function filterAndSortProducts() {
+    const categoryFilter = document.getElementById('categoryFilter').value;
+    const searchQuery = document.getElementById('searchProducts').value.toLowerCase();
+    const sortBy = document.getElementById('sortBy').value;
+    
+    // Filter products
+    filteredProducts = products.filter(product => {
+        const matchesCategory = !categoryFilter || product.category === categoryFilter;
+        const matchesSearch = !searchQuery || 
+            product.name.toLowerCase().includes(searchQuery) ||
+            (product.description && product.description.toLowerCase().includes(searchQuery)) ||
+            (product.category && product.category.toLowerCase().includes(searchQuery));
+        return matchesCategory && matchesSearch;
+    });
+    
+    // Sort products
+    filteredProducts.sort((a, b) => {
+        switch(sortBy) {
+            case 'price-low':
+                return a.price - b.price;
+            case 'price-high':
+                return b.price - a.price;
+            case 'stock':
+                return b.stock - a.stock;
+            case 'name':
+            default:
+                return a.name.localeCompare(b.name);
+        }
+    });
+    
+    renderProducts();
 }
 
 async function handleAddProduct(e) {
@@ -48,6 +106,8 @@ async function handleAddProduct(e) {
         if (response.ok) {
             document.getElementById('productForm').reset();
             loadProducts();
+            // Scroll to products section
+            document.querySelector('.products-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
             alert('Error adding product');
         }
@@ -60,17 +120,29 @@ async function handleAddProduct(e) {
 function renderProducts() {
     const container = document.getElementById('productsContainer');
     
-    if (products.length === 0) {
-        container.innerHTML = '<p class="empty-cart">No products available</p>';
+    if (filteredProducts.length === 0) {
+        container.innerHTML = '<p class="empty-cart">No products found</p>';
         return;
     }
     
-    container.innerHTML = products.map(product => {
+    container.innerHTML = filteredProducts.map(product => {
         const cartItem = cart.find(item => item.product_id === product.id);
         const quantity = cartItem ? cartItem.quantity : 0;
         
         return `
-            <div class="product-card">
+            <div class="product-card" data-product-id="${product.id}">
+                <div class="product-card-overlay">
+                    <button class="control-btn edit-btn" onclick="openEditModal(${product.id})" title="Edit">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M11.333 2a1.414 1.414 0 0 1 2 2L4.667 12.667 2 13.333l.667-2.667L9.333 3.333a1.414 1.414 0 0 1 2-2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <button class="control-btn delete-btn" onclick="deleteProduct(${product.id})" title="Delete">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M2 4h12M6 4V2a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v2m2 0v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4h8zM6 7.333v4M10 7.333v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
                 ${product.image_url ? `
                     <div class="product-image">
                         <img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'">
@@ -104,6 +176,91 @@ function renderProducts() {
             </div>
         `;
     }).join('');
+}
+
+async function openEditModal(productId) {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    
+    editingProductId = productId;
+    document.getElementById('editProductId').value = productId;
+    document.getElementById('editProductName').value = product.name;
+    document.getElementById('editProductPrice').value = product.price;
+    document.getElementById('editProductDescription').value = product.description || '';
+    document.getElementById('editProductCategory').value = product.category || '';
+    document.getElementById('editProductImageUrl').value = product.image_url || '';
+    document.getElementById('editProductStock').value = product.stock;
+    
+    document.getElementById('editModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+    editingProductId = null;
+    document.getElementById('editProductForm').reset();
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', (e) => {
+    const modal = document.getElementById('editModal');
+    if (e.target === modal) {
+        closeEditModal();
+    }
+});
+
+async function handleUpdateProduct(e) {
+    e.preventDefault();
+    
+    const productId = parseInt(document.getElementById('editProductId').value);
+    const productData = {
+        name: document.getElementById('editProductName').value,
+        price: parseFloat(document.getElementById('editProductPrice').value),
+        description: document.getElementById('editProductDescription').value || null,
+        category: document.getElementById('editProductCategory').value || null,
+        image_url: document.getElementById('editProductImageUrl').value || null,
+        stock: parseInt(document.getElementById('editProductStock').value)
+    };
+    
+    try {
+        const response = await fetch(`${API_BASE}/products/${productId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(productData)
+        });
+        
+        if (response.ok) {
+            closeEditModal();
+            loadProducts();
+        } else {
+            alert('Error updating product');
+        }
+    } catch (error) {
+        console.error('Error updating product:', error);
+        alert('Error updating product');
+    }
+}
+
+async function deleteProduct(productId) {
+    if (!confirm('Are you sure you want to delete this product?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`${API_BASE}/products/${productId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            loadProducts();
+        } else {
+            alert('Error deleting product');
+        }
+    } catch (error) {
+        console.error('Error deleting product:', error);
+        alert('Error deleting product');
+    }
 }
 
 // Cart Management
