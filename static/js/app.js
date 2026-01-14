@@ -30,7 +30,9 @@ async function handleAddProduct(e) {
     const productData = {
         name: document.getElementById('productName').value,
         price: parseFloat(document.getElementById('productPrice').value),
-        description: document.getElementById('productDescription').value,
+        description: document.getElementById('productDescription').value || null,
+        category: document.getElementById('productCategory').value || null,
+        image_url: document.getElementById('productImageUrl').value || null,
         stock: parseInt(document.getElementById('productStock').value)
     };
     
@@ -68,25 +70,36 @@ function renderProducts() {
         const quantity = cartItem ? cartItem.quantity : 0;
         
         return `
-            <div class="product-item">
-                <div class="product-info">
-                    <h4>${product.name}</h4>
-                    <p>$${product.price.toFixed(2)}</p>
-                    <p>Stock: ${product.stock}</p>
-                    ${product.description ? `<p>${product.description}</p>` : ''}
-                </div>
-                <div class="product-actions">
-                    ${quantity > 0 ? `
-                        <div class="quantity-control">
-                            <button onclick="updateCartQuantity(${product.id}, -1)">-</button>
-                            <span>${quantity}</span>
-                            <button onclick="updateCartQuantity(${product.id}, 1)">+</button>
-                        </div>
-                    ` : ''}
-                    <button class="add-to-cart-btn" onclick="addToCart(${product.id})" 
-                            ${product.stock === 0 ? 'disabled' : ''}>
-                        ${quantity > 0 ? 'Update' : 'Add to Cart'}
-                    </button>
+            <div class="product-card">
+                ${product.image_url ? `
+                    <div class="product-image">
+                        <img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'">
+                    </div>
+                ` : '<div class="product-image placeholder"><span>No Image</span></div>'}
+                <div class="product-content">
+                    <div class="product-header">
+                        <h4 class="product-name">${product.name}</h4>
+                        ${product.category ? `<span class="product-category">${product.category}</span>` : ''}
+                    </div>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
+                    <div class="product-stock">
+                        <span class="stock-label">Quantity:</span>
+                        <span class="stock-value ${product.stock === 0 ? 'out-of-stock' : ''}">${product.stock}</span>
+                    </div>
+                    <div class="product-actions">
+                        ${quantity > 0 ? `
+                            <div class="quantity-control">
+                                <button onclick="updateCartQuantity(${product.id}, -1)">-</button>
+                                <span>${quantity}</span>
+                                <button onclick="updateCartQuantity(${product.id}, 1)">+</button>
+                            </div>
+                        ` : ''}
+                        <button class="add-to-cart-btn" onclick="addToCart(${product.id})" 
+                                ${product.stock === 0 ? 'disabled' : ''}>
+                            ${quantity > 0 ? 'Update Cart' : 'Add to Cart'}
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -169,8 +182,14 @@ function renderCart() {
         
         return `
             <div class="cart-item">
+                ${product.image_url ? `
+                    <div class="cart-item-image">
+                        <img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'">
+                    </div>
+                ` : ''}
                 <div class="cart-item-info">
                     <h4>${product.name}</h4>
+                    ${product.category ? `<span class="cart-category">${product.category}</span>` : ''}
                     <p>$${product.price.toFixed(2)} x ${item.quantity} = $${subtotal.toFixed(2)}</p>
                 </div>
                 <div class="cart-item-actions">
