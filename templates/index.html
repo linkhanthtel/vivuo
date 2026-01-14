@@ -29,7 +29,21 @@
                     </form>
                 </div>
                 <div class="products-list">
-                    <h3>Available Products</h3>
+                    <div class="products-header">
+                        <h3>Available Products</h3>
+                        <div class="products-controls">
+                            <select id="categoryFilter" class="control-select">
+                                <option value="">All Categories</option>
+                            </select>
+                            <select id="sortBy" class="control-select">
+                                <option value="name">Sort by Name</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="stock">Stock: High to Low</option>
+                            </select>
+                            <input type="text" id="searchProducts" class="control-search" placeholder="Search products...">
+                        </div>
+                    </div>
                     <div id="productsContainer"></div>
                 </div>
             </div>
@@ -52,6 +66,29 @@
             <h2>Recent Orders</h2>
             <button id="refreshOrdersBtn" class="refresh-btn">Refresh</button>
             <div id="ordersContainer"></div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Product</h2>
+                <span class="close-modal" onclick="closeEditModal()">&times;</span>
+            </div>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <input type="text" id="editProductName" placeholder="Product Name" required>
+                <input type="number" id="editProductPrice" placeholder="Price" step="0.01" required>
+                <input type="text" id="editProductDescription" placeholder="Description">
+                <input type="text" id="editProductCategory" placeholder="Category">
+                <input type="url" id="editProductImageUrl" placeholder="Image URL (optional)">
+                <input type="number" id="editProductStock" placeholder="Quantity/Stock" required>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeEditModal()" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </div>
+            </form>
         </div>
     </div>
 
