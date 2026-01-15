@@ -17,6 +17,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('categoryFilter').addEventListener('change', filterAndSortProducts);
     document.getElementById('sortBy').addEventListener('change', filterAndSortProducts);
     document.getElementById('searchProducts').addEventListener('input', filterAndSortProducts);
+    
+    // Toggle management section
+    const toggleBtn = document.getElementById('toggleManagement');
+    const managementContent = document.getElementById('managementContent');
+    toggleBtn.addEventListener('click', () => {
+        const isVisible = managementContent.style.display !== 'none';
+        managementContent.style.display = isVisible ? 'none' : 'block';
+        toggleBtn.textContent = isVisible ? 'Show Management' : 'Hide Management';
+    });
 });
 
 // Product Management
