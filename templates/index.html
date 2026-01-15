@@ -12,52 +12,65 @@
             <h1>Point of Sale System</h1>
         </header>
 
-        <div class="main-content">
-            <!-- Products Section -->
-            <div class="section products-section">
-                <h2>Products</h2>
-                <div class="product-form">
-                    <h3>Add New Product</h3>
-                    <form id="productForm">
-                        <input type="text" id="productName" placeholder="Product Name" required>
-                        <input type="number" id="productPrice" placeholder="Price" step="0.01" required>
-                        <input type="text" id="productDescription" placeholder="Description">
-                        <input type="text" id="productCategory" placeholder="Category (e.g., Electronics, Food, Clothing)">
-                        <input type="url" id="productImageUrl" placeholder="Image URL (optional)">
-                        <input type="number" id="productStock" placeholder="Quantity/Stock" value="0" required>
-                        <button type="submit">Add Product</button>
-                    </form>
-                </div>
-                <div class="products-list">
-                    <div class="products-header">
-                        <h3>Available Products</h3>
-                        <div class="products-controls">
-                            <select id="categoryFilter" class="control-select">
+        <div class="main-layout">
+            <!-- Products Section - Main Large Area -->
+            <div class="products-main-section">
+                <div class="section products-section">
+                    <div class="products-top-bar">
+                        <h2>Products</h2>
+                        <div class="products-controls-compact">
+                            <input type="text" id="searchProducts" class="control-search" placeholder="Search products...">
+                            <select id="categoryFilter" class="control-select-compact">
                                 <option value="">All Categories</option>
                             </select>
-                            <select id="sortBy" class="control-select">
-                                <option value="name">Sort by Name</option>
-                                <option value="price-low">Price: Low to High</option>
-                                <option value="price-high">Price: High to Low</option>
-                                <option value="stock">Stock: High to Low</option>
+                            <select id="sortBy" class="control-select-compact">
+                                <option value="name">Sort: Name</option>
+                                <option value="price-low">Price: Low</option>
+                                <option value="price-high">Price: High</option>
+                                <option value="stock">Stock: High</option>
                             </select>
-                            <input type="text" id="searchProducts" class="control-search" placeholder="Search products...">
                         </div>
                     </div>
                     <div id="productsContainer"></div>
                 </div>
             </div>
 
-            <!-- Cart Section -->
-            <div class="section cart-section">
-                <h2>Shopping Cart</h2>
-                <div id="cartContainer">
-                    <p class="empty-cart">Cart is empty</p>
+            <!-- Cart Section - Fixed Sidebar -->
+            <div class="cart-sidebar">
+                <div class="section cart-section">
+                    <h2>Shopping Cart</h2>
+                    <div id="cartContainer">
+                        <p class="empty-cart">Cart is empty</p>
+                    </div>
+                    <div class="cart-total">
+                        <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                    </div>
+                    <button id="checkoutBtn" class="checkout-btn" disabled>Checkout</button>
                 </div>
-                <div class="cart-total">
-                    <strong>Total: $<span id="cartTotal">0.00</span></strong>
+            </div>
+        </div>
+
+        <!-- Product Management Section (Collapsible) -->
+        <div class="section product-management-section">
+            <div class="management-header">
+                <h2>Product Management</h2>
+                <button id="toggleManagement" class="toggle-btn">Show Management</button>
+            </div>
+            <div id="managementContent" class="management-content" style="display: none;">
+                <div class="product-form">
+                    <h3>Add New Product</h3>
+                    <form id="productForm">
+                        <div class="form-grid">
+                            <input type="text" id="productName" placeholder="Product Name" required>
+                            <input type="number" id="productPrice" placeholder="Price" step="0.01" required>
+                            <input type="text" id="productDescription" placeholder="Description">
+                            <input type="text" id="productCategory" placeholder="Category">
+                            <input type="url" id="productImageUrl" placeholder="Image URL (optional)">
+                            <input type="number" id="productStock" placeholder="Quantity/Stock" value="0" required>
+                        </div>
+                        <button type="submit">Add Product</button>
+                    </form>
                 </div>
-                <button id="checkoutBtn" class="checkout-btn" disabled>Checkout</button>
             </div>
         </div>
 
