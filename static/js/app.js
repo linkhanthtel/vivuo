@@ -5,6 +5,31 @@ let cart = [];
 let editingProductId = null;
 let filteredProducts = [];
 
+// Notification system
+function showNotification(message, type = 'info') {
+    // Remove existing notification if any
+    const existing = document.querySelector('.notification');
+    if (existing) {
+        existing.remove();
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    // Show notification
+    setTimeout(() => {
+        notification.classList.add('show');
+    }, 10);
+    
+    // Hide and remove after 4 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 4000);
+}
+
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
     loadProducts();
@@ -103,6 +128,22 @@ async function handleAddProduct(e) {
         stock: parseInt(document.getElementById('productStock').value)
     };
     
+    // Validate required fields
+    if (!productData.name || !productData.price || productData.stock === undefined) {
+        alert('Please fill in all required fields (Name, Price, and Stock)');
+        return;
+    }
+    
+    if (productData.price <= 0) {
+        alert('Price must be greater than 0');
+        return;
+    }
+    
+    if (productData.stock < 0) {
+        alert('Stock cannot be negative');
+        return;
+    }
+    
     try {
         const response = await fetch(`${API_BASE}/products`, {
             method: 'POST',
@@ -113,16 +154,20 @@ async function handleAddProduct(e) {
         });
         
         if (response.ok) {
+            const newProduct = await response.json();
             document.getElementById('productForm').reset();
             loadProducts();
+            // Show success message
+            showNotification(`Product "${newProduct.name}" has been saved to the database!`, 'success');
             // Scroll to products section
-            document.querySelector('.products-list').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
-            alert('Error adding product');
+            const errorData = await response.json().catch(() => ({ detail: 'Failed to add product' }));
+            showNotification(`Error: ${errorData.detail || 'Failed to add product'}`, 'error');
         }
     } catch (error) {
         console.error('Error adding product:', error);
-        alert('Error adding product');
+        showNotification('Network error: Could not connect to server. Please check if the server is running.', 'error');
     }
 }
 
@@ -230,6 +275,12 @@ async function handleUpdateProduct(e) {
         stock: parseInt(document.getElementById('editProductStock').value)
     };
     
+    // Validate
+    if (!productData.name || !productData.price || productData.stock === undefined) {
+        alert('Please fill in all required fields');
+        return;
+    }
+    
     try {
         const response = await fetch(`${API_BASE}/products/${productId}`, {
             method: 'PUT',
@@ -240,19 +291,25 @@ async function handleUpdateProduct(e) {
         });
         
         if (response.ok) {
+            const updatedProduct = await response.json();
             closeEditModal();
             loadProducts();
+            showNotification(`Product "${updatedProduct.name}" has been updated in the database!`, 'success');
         } else {
-            alert('Error updating product');
+            const errorData = await response.json().catch(() => ({ detail: 'Failed to update product' }));
+            showNotification(`Error: ${errorData.detail || 'Failed to update product'}`, 'error');
         }
     } catch (error) {
         console.error('Error updating product:', error);
-        alert('Error updating product');
+        showNotification('Network error: Could not connect to server.', 'error');
     }
 }
 
 async function deleteProduct(productId) {
-    if (!confirm('Are you sure you want to delete this product?')) {
+    const product = products.find(p => p.id === productId);
+    const productName = product ? product.name : 'this product';
+    
+    if (!confirm(`Are you sure you want to delete "${productName}"? This will permanently remove it from the database.`)) {
         return;
     }
     
@@ -263,12 +320,14 @@ async function deleteProduct(productId) {
         
         if (response.ok) {
             loadProducts();
+            showNotification(`Product "${productName}" has been deleted from the database.`, 'success');
         } else {
-            alert('Error deleting product');
+            const errorData = await response.json().catch(() => ({ detail: 'Failed to delete product' }));
+            showNotification(`Error: ${errorData.detail || 'Failed to delete product'}`, 'error');
         }
     } catch (error) {
         console.error('Error deleting product:', error);
-        alert('Error deleting product');
+        showNotification('Network error: Could not connect to server.', 'error');
     }
 }
 
@@ -385,14 +444,14 @@ async function handleCheckout() {
         
         if (response.ok) {
             const order = await response.json();
-            alert(`Order #${order.id} completed! Total: $${order.total.toFixed(2)}`);
+            showNotification(`Order #${order.id} completed and saved to database! Total: $${order.total.toFixed(2)}`, 'success');
             cart = [];
             renderCart();
             loadProducts();
             loadOrders();
         } else {
             const error = await response.json();
-            alert(`Error: ${error.detail || 'Failed to create order'}`);
+            showNotification(`Error: ${error.detail || 'Failed to create order'}`, 'error');
         }
     } catch (error) {
         console.error('Error creating order:', error);
