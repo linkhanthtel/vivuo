@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session, relationship
 from pydantic import BaseModel
@@ -14,6 +14,27 @@ SQLALCHEMY_DATABASE_URL = "sqlite:///./pos.db"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+
+
+def run_order_migration():
+    """Add tax and discount columns to orders if they don't exist (SQLite)."""
+    new_columns = [
+        ("subtotal", "REAL DEFAULT 0"),
+        ("discount_type", "TEXT"),
+        ("discount_value", "REAL"),
+        ("discount_amount", "REAL DEFAULT 0"),
+        ("tax_rate", "REAL DEFAULT 0"),
+        ("tax_amount", "REAL DEFAULT 0"),
+    ]
+    with engine.connect() as conn:
+        for col, typ in new_columns:
+            try:
+                conn.execute(text(f"ALTER TABLE orders ADD COLUMN {col} {typ}"))
+                conn.commit()
+            except Exception as e:
+                if "duplicate" not in str(e).lower():
+                    raise
+                conn.rollback()
 
 # Database Models
 class Product(Base):
@@ -37,7 +58,14 @@ class Order(Base):
     total = Column(Float, nullable=False)
     status = Column(String, default="pending")
     created_at = Column(DateTime, default=datetime.utcnow)
-    
+    # Tax & discount (migration adds these to existing DBs)
+    subtotal = Column(Float, default=0)
+    discount_type = Column(String, nullable=True)  # 'percent' | 'fixed'
+    discount_value = Column(Float, nullable=True)
+    discount_amount = Column(Float, default=0)
+    tax_rate = Column(Float, default=0)
+    tax_amount = Column(Float, default=0)
+
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
 
 class OrderItem(Base):
@@ -53,8 +81,9 @@ class OrderItem(Base):
     order = relationship("Order", back_populates="items")
     product = relationship("Product", back_populates="order_items")
 
-# Create tables
+# Create tables and run migration for new Order columns
 Base.metadata.create_all(bind=engine)
+run_order_migration()
 
 # Pydantic Models
 class ProductCreate(BaseModel):
@@ -83,6 +112,9 @@ class OrderItemCreate(BaseModel):
 
 class OrderCreate(BaseModel):
     items: List[OrderItemCreate]
+    tax_rate: Optional[float] = 0
+    discount_type: Optional[str] = None  # 'percent' | 'fixed'
+    discount_value: Optional[float] = None
 
 class OrderItemResponse(BaseModel):
     id: int
@@ -101,7 +133,13 @@ class OrderResponse(BaseModel):
     status: str
     created_at: datetime
     items: List[OrderItemResponse]
-    
+    subtotal: Optional[float] = 0
+    discount_type: Optional[str] = None
+    discount_value: Optional[float] = None
+    discount_amount: Optional[float] = 0
+    tax_rate: Optional[float] = 0
+    tax_amount: Optional[float] = 0
+
     class Config:
         from_attributes = True
 
@@ -170,39 +208,61 @@ def delete_product(product_id: int, db: Session = Depends(get_db)):
 
 @app.post("/api/orders", response_model=OrderResponse)
 def create_order(order: OrderCreate, db: Session = Depends(get_db)):
-    total = 0.0
+    subtotal = 0.0
     order_items = []
-    
+
     for item_data in order.items:
         product = db.query(Product).filter(Product.id == item_data.product_id).first()
         if not product:
             raise HTTPException(status_code=404, detail=f"Product {item_data.product_id} not found")
-        
+
         if product.stock < item_data.quantity:
             raise HTTPException(status_code=400, detail=f"Insufficient stock for {product.name}")
-        
-        subtotal = product.price * item_data.quantity
-        total += subtotal
-        
+
+        item_subtotal = product.price * item_data.quantity
+        subtotal += item_subtotal
+
         order_item = OrderItem(
             product_id=item_data.product_id,
             quantity=item_data.quantity,
             price=product.price,
-            subtotal=subtotal
+            subtotal=item_subtotal
         )
         order_items.append(order_item)
-        
-        # Update stock
+
         product.stock -= item_data.quantity
-    
-    db_order = Order(total=total, status="completed")
+
+    # Discount: apply to subtotal
+    discount_amount = 0.0
+    if order.discount_type and order.discount_value is not None:
+        if order.discount_type == "percent":
+            discount_amount = round(subtotal * (order.discount_value / 100), 2)
+        elif order.discount_type == "fixed":
+            discount_amount = min(order.discount_value, subtotal)
+    discount_amount = round(discount_amount, 2)
+
+    # Tax: apply to (subtotal - discount)
+    taxable = round(subtotal - discount_amount, 2)
+    tax_rate = float(order.tax_rate or 0)
+    tax_amount = round(taxable * tax_rate, 2)
+    total = round(taxable + tax_amount, 2)
+
+    db_order = Order(
+        subtotal=subtotal,
+        discount_type=order.discount_type,
+        discount_value=order.discount_value,
+        discount_amount=discount_amount,
+        tax_rate=tax_rate,
+        tax_amount=tax_amount,
+        total=total,
+        status="completed",
+    )
     db_order.items = order_items
-    
+
     db.add(db_order)
     db.commit()
     db.refresh(db_order)
-    
-    # Build response with product names
+
     response_items = []
     for item in db_order.items:
         product = db.query(Product).filter(Product.id == item.product_id).first()
@@ -214,13 +274,19 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
             price=item.price,
             subtotal=item.subtotal
         ))
-    
+
     return OrderResponse(
         id=db_order.id,
         total=db_order.total,
         status=db_order.status,
         created_at=db_order.created_at,
-        items=response_items
+        items=response_items,
+        subtotal=db_order.subtotal,
+        discount_type=db_order.discount_type,
+        discount_value=db_order.discount_value,
+        discount_amount=db_order.discount_amount,
+        tax_rate=db_order.tax_rate,
+        tax_amount=db_order.tax_amount,
     )
 
 @app.get("/api/orders", response_model=List[OrderResponse])
@@ -246,7 +312,13 @@ def get_orders(db: Session = Depends(get_db)):
             total=order.total,
             status=order.status,
             created_at=order.created_at,
-            items=response_items
+            items=response_items,
+            subtotal=getattr(order, "subtotal", None) or 0,
+            discount_type=getattr(order, "discount_type", None),
+            discount_value=getattr(order, "discount_value", None),
+            discount_amount=getattr(order, "discount_amount", None) or 0,
+            tax_rate=getattr(order, "tax_rate", None) or 0,
+            tax_amount=getattr(order, "tax_amount", None) or 0,
         ))
     
     return result
@@ -274,8 +346,15 @@ def get_order(order_id: int, db: Session = Depends(get_db)):
         total=order.total,
         status=order.status,
         created_at=order.created_at,
-        items=response_items
+        items=response_items,
+        subtotal=getattr(order, "subtotal", None) or 0,
+        discount_type=getattr(order, "discount_type", None),
+        discount_value=getattr(order, "discount_value", None),
+        discount_amount=getattr(order, "discount_amount", None) or 0,
+        tax_rate=getattr(order, "tax_rate", None) or 0,
+        tax_amount=getattr(order, "tax_amount", None) or 0,
     )
+
 
 if __name__ == "__main__":
     import uvicorn
