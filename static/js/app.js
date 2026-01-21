@@ -42,6 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('categoryFilter').addEventListener('change', filterAndSortProducts);
     document.getElementById('sortBy').addEventListener('change', filterAndSortProducts);
     document.getElementById('searchProducts').addEventListener('input', filterAndSortProducts);
+
+    document.getElementById('cartTaxRate').addEventListener('input', updateCartTotals);
+    document.getElementById('cartDiscountType').addEventListener('change', onDiscountTypeChange);
+    document.getElementById('cartDiscountValue').addEventListener('input', updateCartTotals);
+    document.getElementById('printReceiptBtn').addEventListener('click', printReceipt);
+    document.getElementById('closeReceiptBtn').addEventListener('click', closeReceiptModal);
     
     // Toggle management section
     const toggleBtn = document.getElementById('toggleManagement');
@@ -254,11 +260,13 @@ function closeEditModal() {
     document.getElementById('editProductForm').reset();
 }
 
-// Close modal when clicking outside
+// Close modals when clicking outside
 document.addEventListener('click', (e) => {
-    const modal = document.getElementById('editModal');
-    if (e.target === modal) {
+    if (e.target === document.getElementById('editModal')) {
         closeEditModal();
+    }
+    if (e.target === document.getElementById('receiptModal')) {
+        closeReceiptModal();
     }
 });
 
@@ -384,27 +392,81 @@ function removeFromCart(productId) {
     renderProducts();
 }
 
-function renderCart() {
-    const container = document.getElementById('cartContainer');
-    const totalElement = document.getElementById('cartTotal');
+function getCartSubtotal() {
+    let s = 0;
+    cart.forEach(item => {
+        const p = products.find(x => x.id === item.product_id);
+        if (p) s += p.price * item.quantity;
+    });
+    return s;
+}
+
+function onDiscountTypeChange() {
+    const type = document.getElementById('cartDiscountType').value;
+    const valueEl = document.getElementById('cartDiscountValue');
+    valueEl.style.display = (type === 'percent' || type === 'fixed') ? 'inline-block' : 'none';
+    valueEl.placeholder = type === 'percent' ? 'e.g. 10' : 'e.g. 5.00';
+    valueEl.value = '';
+    updateCartTotals();
+}
+
+function updateCartTotals() {
+    const block = document.getElementById('cartTotalsBlock');
     const checkoutBtn = document.getElementById('checkoutBtn');
-    
     if (cart.length === 0) {
-        container.innerHTML = '<p class="empty-cart">Cart is empty</p>';
-        totalElement.textContent = '0.00';
+        block.style.display = 'none';
         checkoutBtn.disabled = true;
         return;
     }
-    
-    let total = 0;
-    
+    block.style.display = 'block';
+    checkoutBtn.disabled = false;
+
+    const subtotal = getCartSubtotal();
+    const taxRate = parseFloat(document.getElementById('cartTaxRate').value) || 0;
+    const discType = document.getElementById('cartDiscountType').value;
+    const discVal = parseFloat(document.getElementById('cartDiscountValue').value) || 0;
+
+    let discountAmount = 0;
+    if (discType === 'percent' && discVal > 0) {
+        discountAmount = Math.round(subtotal * (discVal / 100) * 100) / 100;
+    } else if (discType === 'fixed' && discVal > 0) {
+        discountAmount = Math.min(discVal, subtotal);
+    }
+
+    const taxable = Math.round((subtotal - discountAmount) * 100) / 100;
+    const taxAmount = Math.round(taxable * (taxRate / 100) * 100) / 100;
+    const total = Math.round((taxable + taxAmount) * 100) / 100;
+
+    document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2);
+    document.getElementById('cartTaxAmount').textContent = '$' + taxAmount.toFixed(2);
+    document.getElementById('cartTotal').textContent = total.toFixed(2);
+
+    const discRow = document.getElementById('cartDiscountDisplay');
+    const discAmountEl = document.getElementById('cartDiscountAmount');
+    if (discountAmount > 0) {
+        discRow.style.display = 'flex';
+        discAmountEl.textContent = '-$' + discountAmount.toFixed(2);
+    } else {
+        discRow.style.display = 'none';
+    }
+}
+
+function renderCart() {
+    const container = document.getElementById('cartContainer');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const block = document.getElementById('cartTotalsBlock');
+
+    if (cart.length === 0) {
+        container.innerHTML = '<p class="empty-cart">Cart is empty</p>';
+        block.style.display = 'none';
+        checkoutBtn.disabled = true;
+        return;
+    }
+
     container.innerHTML = cart.map(item => {
         const product = products.find(p => p.id === item.product_id);
         if (!product) return '';
-        
         const subtotal = product.price * item.quantity;
-        total += subtotal;
-        
         return `
             <div class="cart-item">
                 ${product.image_url ? `
@@ -423,40 +485,77 @@ function renderCart() {
             </div>
         `;
     }).join('');
-    
-    totalElement.textContent = total.toFixed(2);
-    checkoutBtn.disabled = false;
+
+    updateCartTotals();
 }
 
 async function handleCheckout() {
     if (cart.length === 0) return;
-    
+
+    const taxRate = parseFloat(document.getElementById('cartTaxRate').value) || 0;
+    const discType = document.getElementById('cartDiscountType').value || null;
+    const discValRaw = document.getElementById('cartDiscountValue').value;
+    const discountValue = (discType === 'percent' || discType === 'fixed') && discValRaw
+        ? parseFloat(discValRaw) : null;
+
     try {
         const response = await fetch(`${API_BASE}/orders`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                items: cart
+                items: cart,
+                tax_rate: taxRate,
+                discount_type: discType || null,
+                discount_value: discountValue
             })
         });
-        
+
         if (response.ok) {
             const order = await response.json();
-            showNotification(`Order #${order.id} completed and saved to database! Total: $${order.total.toFixed(2)}`, 'success');
+            showNotification('Order #' + order.id + ' saved. Total: $' + order.total.toFixed(2), 'success');
+            showReceipt(order);
             cart = [];
             renderCart();
             loadProducts();
             loadOrders();
         } else {
-            const error = await response.json();
-            showNotification(`Error: ${error.detail || 'Failed to create order'}`, 'error');
+            const err = await response.json().catch(() => ({}));
+            showNotification('Error: ' + (err.detail || 'Failed to create order'), 'error');
         }
-    } catch (error) {
-        console.error('Error creating order:', error);
-        alert('Error creating order');
+    } catch (e) {
+        console.error('Error creating order:', e);
+        showNotification('Network error. Could not create order.', 'error');
     }
+}
+
+function showReceipt(order) {
+    const d = order.created_at ? new Date(order.created_at) : new Date();
+    document.getElementById('receiptOrderId').textContent = order.id;
+    document.getElementById('receiptDate').textContent = d.toLocaleString();
+    document.getElementById('receiptItems').innerHTML = (order.items || []).map(function (i) {
+        return '<div class="receipt-item"><span>' + (i.product_name || 'Item') + ' x ' + i.quantity + '</span><span>$' + (i.subtotal || 0).toFixed(2) + '</span></div>';
+    }).join('');
+    const st = (order.subtotal != null ? order.subtotal : (order.items || []).reduce((s, i) => s + (i.subtotal || 0), 0));
+    document.getElementById('receiptSubtotal').textContent = '$' + (st || 0).toFixed(2);
+    const da = order.discount_amount != null ? order.discount_amount : 0;
+    const dr = document.getElementById('receiptDiscountRow');
+    if (da > 0) {
+        dr.style.display = 'flex';
+        document.getElementById('receiptDiscount').textContent = '-$' + da.toFixed(2);
+    } else {
+        dr.style.display = 'none';
+    }
+    document.getElementById('receiptTax').textContent = '$' + (order.tax_amount != null ? order.tax_amount : 0).toFixed(2);
+    document.getElementById('receiptTotal').textContent = '$' + (order.total != null ? order.total : 0).toFixed(2);
+    document.getElementById('receiptModal').style.display = 'flex';
+}
+
+function printReceipt() {
+    window.print();
+}
+
+function closeReceiptModal() {
+    document.getElementById('receiptModal').style.display = 'none';
 }
 
 // Orders Management
