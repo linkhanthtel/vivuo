@@ -42,8 +42,35 @@
                     <div id="cartContainer">
                         <p class="empty-cart">Cart is empty</p>
                     </div>
-                    <div class="cart-total">
-                        <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                    <div id="cartTotalsBlock" class="cart-totals-block" style="display: none;">
+                        <div class="cart-summary-row">
+                            <span>Subtotal</span>
+                            <span id="cartSubtotal">$0.00</span>
+                        </div>
+                        <div class="cart-tax-row">
+                            <label for="cartTaxRate">Tax %</label>
+                            <input type="number" id="cartTaxRate" min="0" max="100" step="0.01" value="0" placeholder="0" title="Tax rate (e.g. 8 for 8%)">
+                        </div>
+                        <div class="cart-discount-row">
+                            <label for="cartDiscountType">Discount</label>
+                            <select id="cartDiscountType">
+                                <option value="">None</option>
+                                <option value="percent">Percent %</option>
+                                <option value="fixed">Fixed $</option>
+                            </select>
+                            <input type="number" id="cartDiscountValue" min="0" step="0.01" placeholder="0" style="display: none;">
+                        </div>
+                        <div id="cartDiscountDisplay" class="cart-summary-row" style="display: none;">
+                            <span>Discount</span>
+                            <span id="cartDiscountAmount">-$0.00</span>
+                        </div>
+                        <div class="cart-summary-row">
+                            <span>Tax</span>
+                            <span id="cartTaxAmount">$0.00</span>
+                        </div>
+                        <div class="cart-total">
+                            <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                        </div>
                     </div>
                     <button id="checkoutBtn" class="checkout-btn" disabled>Checkout</button>
                 </div>
@@ -79,6 +106,31 @@
             <h2>Recent Orders</h2>
             <button id="refreshOrdersBtn" class="refresh-btn">Refresh</button>
             <div id="ordersContainer"></div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal receipt-modal" style="display: none;">
+        <div class="modal-content receipt-modal-content">
+            <div id="receiptContent" class="receipt-printable">
+                <h2 class="receipt-title">RECEIPT</h2>
+                <p class="receipt-store">Point of Sale System</p>
+                <p class="receipt-meta">Order #<span id="receiptOrderId"></span> &middot; <span id="receiptDate"></span></p>
+                <hr>
+                <div id="receiptItems"></div>
+                <hr>
+                <div class="receipt-totals">
+                    <div class="receipt-row"><span>Subtotal</span><span id="receiptSubtotal"></span></div>
+                    <div class="receipt-row receipt-discount-row" id="receiptDiscountRow" style="display: none;"><span>Discount</span><span id="receiptDiscount"></span></div>
+                    <div class="receipt-row"><span>Tax</span><span id="receiptTax"></span></div>
+                    <div class="receipt-row receipt-total-row"><span>Total</span><span id="receiptTotal"></span></div>
+                </div>
+                <p class="receipt-thanks">Thank you for your purchase!</p>
+            </div>
+            <div class="receipt-actions no-print">
+                <button type="button" id="printReceiptBtn" class="print-receipt-btn">Print Receipt</button>
+                <button type="button" id="closeReceiptBtn" class="close-receipt-btn">Done</button>
+            </div>
         </div>
     </div>
 
