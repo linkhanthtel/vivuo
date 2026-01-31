@@ -33,30 +33,121 @@ function showNotification(message, type = 'info') {
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
     loadProducts();
-    loadOrders();
+    loadOrders('home');
     
-    document.getElementById('productForm').addEventListener('submit', handleAddProduct);
-    document.getElementById('editProductForm').addEventListener('submit', handleUpdateProduct);
-    document.getElementById('checkoutBtn').addEventListener('click', handleCheckout);
-    document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrders);
-    document.getElementById('categoryFilter').addEventListener('change', filterAndSortProducts);
-    document.getElementById('sortBy').addEventListener('change', filterAndSortProducts);
-    document.getElementById('searchProducts').addEventListener('input', filterAndSortProducts);
+    // Form handlers
+    const productForm = document.getElementById('productForm');
+    if (productForm) {
+        productForm.addEventListener('submit', handleAddProduct);
+    }
+    
+    const editProductForm = document.getElementById('editProductForm');
+    if (editProductForm) {
+        editProductForm.addEventListener('submit', handleUpdateProduct);
+    }
+    
+    // Home page handlers
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    if (checkoutBtn) {
+        checkoutBtn.addEventListener('click', handleCheckout);
+    }
+    
+    const refreshOrdersBtn = document.getElementById('refreshOrdersBtn');
+    if (refreshOrdersBtn) {
+        refreshOrdersBtn.addEventListener('click', () => loadOrders('home'));
+    }
+    
+    const refreshOrdersPageBtn = document.getElementById('refreshOrdersPageBtn');
+    if (refreshOrdersPageBtn) {
+        refreshOrdersPageBtn.addEventListener('click', () => loadOrders('orders'));
+    }
+    
+    // Product search/filter handlers (home page)
+    const searchProducts = document.getElementById('searchProducts');
+    if (searchProducts) {
+        searchProducts.addEventListener('input', filterAndSortProducts);
+    }
+    
+    const categoryFilter = document.getElementById('categoryFilter');
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', filterAndSortProducts);
+    }
+    
+    const sortBy = document.getElementById('sortBy');
+    if (sortBy) {
+        sortBy.addEventListener('change', filterAndSortProducts);
+    }
+    
+    // Products page handlers
+    const searchProductsPage = document.getElementById('searchProductsPage');
+    if (searchProductsPage) {
+        searchProductsPage.addEventListener('input', () => filterAndSortProducts('page'));
+    }
+    
+    const categoryFilterPage = document.getElementById('categoryFilterPage');
+    if (categoryFilterPage) {
+        categoryFilterPage.addEventListener('change', () => filterAndSortProducts('page'));
+    }
+    
+    const sortByPage = document.getElementById('sortByPage');
+    if (sortByPage) {
+        sortByPage.addEventListener('change', () => filterAndSortProducts('page'));
+    }
+    
+    // Management page handlers
+    const searchProductsManagement = document.getElementById('searchProductsManagement');
+    if (searchProductsManagement) {
+        searchProductsManagement.addEventListener('input', () => filterAndSortProducts('management'));
+    }
+    
+    const categoryFilterManagement = document.getElementById('categoryFilterManagement');
+    if (categoryFilterManagement) {
+        categoryFilterManagement.addEventListener('change', () => filterAndSortProducts('management'));
+    }
 
-    document.getElementById('cartTaxRate').addEventListener('input', updateCartTotals);
-    document.getElementById('cartDiscountType').addEventListener('change', onDiscountTypeChange);
-    document.getElementById('cartDiscountValue').addEventListener('input', updateCartTotals);
-    document.getElementById('printReceiptBtn').addEventListener('click', printReceipt);
-    document.getElementById('closeReceiptBtn').addEventListener('click', closeReceiptModal);
+    // Cart handlers
+    const cartTaxRate = document.getElementById('cartTaxRate');
+    if (cartTaxRate) {
+        cartTaxRate.addEventListener('input', updateCartTotals);
+    }
     
-    // Toggle management section
-    const toggleBtn = document.getElementById('toggleManagement');
-    const managementContent = document.getElementById('managementContent');
-    toggleBtn.addEventListener('click', () => {
-        const isVisible = managementContent.style.display !== 'none';
-        managementContent.style.display = isVisible ? 'none' : 'block';
-        toggleBtn.textContent = isVisible ? 'Show Management' : 'Hide Management';
-    });
+    const cartDiscountType = document.getElementById('cartDiscountType');
+    if (cartDiscountType) {
+        cartDiscountType.addEventListener('change', onDiscountTypeChange);
+    }
+    
+    const cartDiscountValue = document.getElementById('cartDiscountValue');
+    if (cartDiscountValue) {
+        cartDiscountValue.addEventListener('input', updateCartTotals);
+    }
+    
+    // Receipt handlers
+    const printReceiptBtn = document.getElementById('printReceiptBtn');
+    if (printReceiptBtn) {
+        printReceiptBtn.addEventListener('click', printReceipt);
+    }
+    
+    const closeReceiptBtn = document.getElementById('closeReceiptBtn');
+    if (closeReceiptBtn) {
+        closeReceiptBtn.addEventListener('click', closeReceiptModal);
+    }
+    
+    // Page load handler
+    window.onPageLoad = (pageName) => {
+        if (pageName === 'home') {
+            loadProducts();
+            loadOrders('home');
+        } else if (pageName === 'products') {
+            loadProducts();
+            filterAndSortProducts('page');
+        } else if (pageName === 'orders') {
+            loadOrders('orders');
+        } else if (pageName === 'management') {
+            loadProducts();
+            filterAndSortProducts('management');
+            updateCategoryFilter('management');
+        }
+    };
 });
 
 // Product Management
@@ -64,19 +155,30 @@ async function loadProducts() {
     try {
         const response = await fetch(`${API_BASE}/products`);
         products = await response.json();
-        updateCategoryFilter();
-        filterAndSortProducts();
+        updateCategoryFilter('home');
+        updateCategoryFilter('page');
+        updateCategoryFilter('management');
+        filterAndSortProducts('home');
     } catch (error) {
         console.error('Error loading products:', error);
     }
 }
 
-function updateCategoryFilter() {
+function updateCategoryFilter(page = 'home') {
     const categories = [...new Set(products.map(p => p.category).filter(Boolean))];
-    const filterSelect = document.getElementById('categoryFilter');
-    const currentValue = filterSelect.value;
     
-    // Clear and add options
+    let filterSelect;
+    if (page === 'management') {
+        filterSelect = document.getElementById('categoryFilterManagement');
+    } else if (page === 'page') {
+        filterSelect = document.getElementById('categoryFilterPage');
+    } else {
+        filterSelect = document.getElementById('categoryFilter');
+    }
+    
+    if (!filterSelect) return;
+    
+    const currentValue = filterSelect.value;
     filterSelect.innerHTML = '<option value="">All Categories</option>';
     categories.forEach(category => {
         const option = document.createElement('option');
@@ -84,15 +186,31 @@ function updateCategoryFilter() {
         option.textContent = category;
         filterSelect.appendChild(option);
     });
-    
-    // Restore previous selection
     filterSelect.value = currentValue;
 }
 
-function filterAndSortProducts() {
-    const categoryFilter = document.getElementById('categoryFilter').value;
-    const searchQuery = document.getElementById('searchProducts').value.toLowerCase();
-    const sortBy = document.getElementById('sortBy').value;
+function filterAndSortProducts(page = 'home') {
+    let categoryFilterEl, searchEl, sortByEl, containerEl;
+    
+    if (page === 'management') {
+        categoryFilterEl = document.getElementById('categoryFilterManagement');
+        searchEl = document.getElementById('searchProductsManagement');
+        containerEl = document.getElementById('productsManagementContainer');
+    } else if (page === 'page') {
+        categoryFilterEl = document.getElementById('categoryFilterPage');
+        searchEl = document.getElementById('searchProductsPage');
+        sortByEl = document.getElementById('sortByPage');
+        containerEl = document.getElementById('productsPageContainer');
+    } else {
+        categoryFilterEl = document.getElementById('categoryFilter');
+        searchEl = document.getElementById('searchProducts');
+        sortByEl = document.getElementById('sortBy');
+        containerEl = document.getElementById('productsContainer');
+    }
+    
+    const categoryFilter = categoryFilterEl ? categoryFilterEl.value : '';
+    const searchQuery = searchEl ? searchEl.value.toLowerCase() : '';
+    const sortBy = sortByEl ? sortByEl.value : 'name';
     
     // Filter products
     filteredProducts = products.filter(product => {
@@ -119,7 +237,13 @@ function filterAndSortProducts() {
         }
     });
     
-    renderProducts();
+    if (page === 'management') {
+        renderProductsManagement(containerEl);
+    } else if (page === 'page') {
+        renderProducts(containerEl);
+    } else {
+        renderProducts();
+    }
 }
 
 async function handleAddProduct(e) {
@@ -161,12 +285,14 @@ async function handleAddProduct(e) {
         
         if (response.ok) {
             const newProduct = await response.json();
-            document.getElementById('productForm').reset();
+            const form = document.getElementById('productForm');
+            if (form) form.reset();
             loadProducts();
-            // Show success message
             showNotification(`Product "${newProduct.name}" has been saved to the database!`, 'success');
-            // Scroll to products section
-            document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Navigate to management page to see the new product
+            if (typeof navigateToPage === 'function') {
+                navigateToPage('management');
+            }
         } else {
             const errorData = await response.json().catch(() => ({ detail: 'Failed to add product' }));
             showNotification(`Error: ${errorData.detail || 'Failed to add product'}`, 'error');
@@ -177,8 +303,9 @@ async function handleAddProduct(e) {
     }
 }
 
-function renderProducts() {
-    const container = document.getElementById('productsContainer');
+function renderProducts(containerEl = null) {
+    const container = containerEl || document.getElementById('productsContainer');
+    if (!container) return;
     
     if (filteredProducts.length === 0) {
         container.innerHTML = '<p class="empty-cart">No products found</p>';
@@ -231,6 +358,43 @@ function renderProducts() {
                                 ${product.stock === 0 ? 'disabled' : ''}>
                             ${quantity > 0 ? 'Update Cart' : 'Add to Cart'}
                         </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderProductsManagement(containerEl) {
+    if (!containerEl) return;
+    
+    if (filteredProducts.length === 0) {
+        containerEl.innerHTML = '<p class="empty-cart">No products found</p>';
+        return;
+    }
+    
+    containerEl.innerHTML = filteredProducts.map(product => {
+        return `
+            <div class="product-card management-card" data-product-id="${product.id}">
+                ${product.image_url ? `
+                    <div class="product-image">
+                        <img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'">
+                    </div>
+                ` : '<div class="product-image placeholder"><span>No Image</span></div>'}
+                <div class="product-content">
+                    <div class="product-header">
+                        <h4 class="product-name">${product.name}</h4>
+                        ${product.category ? `<span class="product-category">${product.category}</span>` : ''}
+                    </div>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
+                    <div class="product-stock">
+                        <span class="stock-label">Stock:</span>
+                        <span class="stock-value ${product.stock === 0 ? 'out-of-stock' : ''}">${product.stock}</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="edit-product-btn" onclick="openEditModal(${product.id})">Edit</button>
+                        <button class="delete-product-btn" onclick="deleteProduct(${product.id})">Delete</button>
                     </div>
                 </div>
             </div>
@@ -517,7 +681,7 @@ async function handleCheckout() {
             cart = [];
             renderCart();
             loadProducts();
-            loadOrders();
+            loadOrders('home');
         } else {
             const err = await response.json().catch(() => ({}));
             showNotification('Error: ' + (err.detail || 'Failed to create order'), 'error');
@@ -559,18 +723,22 @@ function closeReceiptModal() {
 }
 
 // Orders Management
-async function loadOrders() {
+async function loadOrders(page = 'home') {
     try {
         const response = await fetch(`${API_BASE}/orders`);
         const orders = await response.json();
-        renderOrders(orders);
+        renderOrders(orders, page);
     } catch (error) {
         console.error('Error loading orders:', error);
     }
 }
 
-function renderOrders(orders) {
-    const container = document.getElementById('ordersContainer');
+function renderOrders(orders, page = 'home') {
+    const container = page === 'orders' 
+        ? document.getElementById('ordersPageContainer')
+        : document.getElementById('ordersContainer');
+    
+    if (!container) return;
     
     if (orders.length === 0) {
         container.innerHTML = '<p class="empty-cart">No orders yet</p>';
