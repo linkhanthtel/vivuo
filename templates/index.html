@@ -8,6 +8,23 @@
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1 class="login-title">POS System</h1>
+            <p class="login-subtitle">Sign in to continue</p>
+            <form id="loginForm" class="login-form">
+                <input type="text" id="loginUsername" placeholder="Username" required autocomplete="username">
+                <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password">
+                <p class="login-error" id="loginError"></p>
+                <button type="submit" class="login-btn">Sign In</button>
+            </form>
+            <p class="login-hint">Default: admin / admin123</p>
+        </div>
+    </div>
+
+    <!-- App (hidden until logged in) -->
+    <div class="app-wrap" id="appWrap" style="display: none;">
     <!-- Side Navigation Bar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -43,12 +60,20 @@
                     <span>Orders</span>
                 </a>
             </li>
-            <li>
+            <li id="navManagement" style="display: none;">
                 <a href="#" class="nav-link" data-page="management">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path d="M10 3.75V16.25M3.75 10H16.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                     <span>Management</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link nav-logout" id="logoutBtn">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M7.5 17.5H4.375A1.875 1.875 0 0 1 2.5 15.625V4.375A1.875 1.875 0 0 1 4.375 2.5H7.5M13.75 14.375L17.5 10l-3.75-4.375M17.5 10H7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Logout</span>
                 </a>
             </li>
         </ul>
@@ -110,6 +135,23 @@
                         <div class="cart-summary-row">
                             <span>Subtotal</span>
                             <span id="cartSubtotal">$0.00</span>
+                        </div>
+                        <div class="cart-payment-row">
+                            <label for="cartPaymentMethod">Payment</label>
+                            <select id="cartPaymentMethod">
+                                <option value="cash">Cash</option>
+                                <option value="card">Card</option>
+                                <option value="mobile">Mobile</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div id="cartCashRow" class="cart-cash-row">
+                            <label for="cartAmountTendered">Amount tendered</label>
+                            <input type="number" id="cartAmountTendered" min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div id="cartChangeRow" class="cart-summary-row" style="display: none;">
+                            <span>Change due</span>
+                            <span id="cartChangeDue">$0.00</span>
                         </div>
                         <div class="cart-tax-row">
                             <label for="cartTaxRate">Tax %</label>
@@ -244,6 +286,8 @@
                     <div class="receipt-row receipt-discount-row" id="receiptDiscountRow" style="display: none;"><span>Discount</span><span id="receiptDiscount"></span></div>
                     <div class="receipt-row"><span>Tax</span><span id="receiptTax"></span></div>
                     <div class="receipt-row receipt-total-row"><span>Total</span><span id="receiptTotal"></span></div>
+                    <div class="receipt-row" id="receiptPaymentRow"><span>Payment</span><span id="receiptPayment"></span></div>
+                    <div class="receipt-row" id="receiptChangeRow" style="display: none;"><span>Change due</span><span id="receiptChange"></span></div>
                 </div>
                 <p class="receipt-thanks">Thank you for your purchase!</p>
             </div>
@@ -277,6 +321,46 @@
         </div>
     </div>
 
+    <!-- Refund Modal -->
+    <div id="refundModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Refund Order</h2>
+                <span class="close-modal" onclick="closeRefundModal()">&times;</span>
+            </div>
+            <form id="refundForm">
+                <input type="hidden" id="refundOrderId">
+                <p>Refund full order?</p>
+                <textarea id="refundReason" placeholder="Reason (optional)" rows="2"></textarea>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeRefundModal()" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="save-btn">Process Refund</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Void Modal -->
+    <div id="voidModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Void Order</h2>
+                <span class="close-modal" onclick="closeVoidModal()">&times;</span>
+            </div>
+            <form id="voidForm">
+                <input type="hidden" id="voidOrderId">
+                <label>Reason (required)</label>
+                <input type="text" id="voidReason" placeholder="e.g. Customer cancelled" required>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeVoidModal()" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="save-btn">Void Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div><!-- end app-wrap -->
+
+    <script src="/static/js/auth.js"></script>
     <script src="/static/js/navigation.js"></script>
     <script src="/static/js/app.js"></script>
 </body>
