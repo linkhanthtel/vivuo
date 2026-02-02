@@ -5,6 +5,15 @@ let cart = [];
 let editingProductId = null;
 let filteredProducts = [];
 
+function apiFetch(url, options = {}) {
+    const headers = typeof getAuthHeaders === 'function' ? getAuthHeaders() : { 'Content-Type': 'application/json' };
+    const merged = { ...options, headers: { ...headers, ...(options.headers || {}) } };
+    return fetch(url, merged).then(res => {
+        if (res.status === 401 && typeof logout === 'function') logout();
+        return res;
+    });
+}
+
 // Notification system
 function showNotification(message, type = 'info') {
     // Remove existing notification if any
@@ -32,8 +41,10 @@ function showNotification(message, type = 'info') {
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
-    loadProducts();
-    loadOrders('home');
+    if (typeof getToken === 'function' && getToken()) {
+        loadProducts();
+        loadOrders('home');
+    }
     
     // Form handlers
     const productForm = document.getElementById('productForm');
@@ -121,6 +132,16 @@ document.addEventListener('DOMContentLoaded', () => {
         cartDiscountValue.addEventListener('input', updateCartTotals);
     }
     
+    const cartPaymentMethod = document.getElementById('cartPaymentMethod');
+    if (cartPaymentMethod) {
+        cartPaymentMethod.addEventListener('change', onPaymentMethodChange);
+    }
+    
+    const cartAmountTendered = document.getElementById('cartAmountTendered');
+    if (cartAmountTendered) {
+        cartAmountTendered.addEventListener('input', updateCartTotals);
+    }
+    
     // Receipt handlers
     const printReceiptBtn = document.getElementById('printReceiptBtn');
     if (printReceiptBtn) {
@@ -131,6 +152,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (closeReceiptBtn) {
         closeReceiptBtn.addEventListener('click', closeReceiptModal);
     }
+    
+    const refundForm = document.getElementById('refundForm');
+    if (refundForm) refundForm.addEventListener('submit', handleRefundSubmit);
+    const voidForm = document.getElementById('voidForm');
+    if (voidForm) voidForm.addEventListener('submit', handleVoidSubmit);
     
     // Page load handler
     window.onPageLoad = (pageName) => {
@@ -153,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Product Management
 async function loadProducts() {
     try {
-        const response = await fetch(`${API_BASE}/products`);
+        const response = await apiFetch(`${API_BASE}/products`);
         products = await response.json();
         updateCategoryFilter('home');
         updateCategoryFilter('page');
@@ -275,7 +301,7 @@ async function handleAddProduct(e) {
     }
     
     try {
-        const response = await fetch(`${API_BASE}/products`, {
+        const response = await apiFetch(`${API_BASE}/products`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -426,12 +452,10 @@ function closeEditModal() {
 
 // Close modals when clicking outside
 document.addEventListener('click', (e) => {
-    if (e.target === document.getElementById('editModal')) {
-        closeEditModal();
-    }
-    if (e.target === document.getElementById('receiptModal')) {
-        closeReceiptModal();
-    }
+    if (e.target === document.getElementById('editModal')) closeEditModal();
+    if (e.target === document.getElementById('receiptModal')) closeReceiptModal();
+    if (e.target === document.getElementById('refundModal')) closeRefundModal();
+    if (e.target === document.getElementById('voidModal')) closeVoidModal();
 });
 
 async function handleUpdateProduct(e) {
@@ -454,7 +478,7 @@ async function handleUpdateProduct(e) {
     }
     
     try {
-        const response = await fetch(`${API_BASE}/products/${productId}`, {
+        const response = await apiFetch(`${API_BASE}/products/${productId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -486,7 +510,7 @@ async function deleteProduct(productId) {
     }
     
     try {
-        const response = await fetch(`${API_BASE}/products/${productId}`, {
+        const response = await apiFetch(`${API_BASE}/products/${productId}`, {
             method: 'DELETE'
         });
         
@@ -574,6 +598,17 @@ function onDiscountTypeChange() {
     updateCartTotals();
 }
 
+function onPaymentMethodChange() {
+    const method = document.getElementById('cartPaymentMethod').value;
+    const cashRow = document.getElementById('cartCashRow');
+    const changeRow = document.getElementById('cartChangeRow');
+    if (cashRow) cashRow.style.display = method === 'cash' ? 'flex' : 'none';
+    if (changeRow) changeRow.style.display = method === 'cash' ? 'flex' : 'none';
+    const tendered = document.getElementById('cartAmountTendered');
+    if (tendered) tendered.value = '';
+    updateCartTotals();
+}
+
 function updateCartTotals() {
     const block = document.getElementById('cartTotalsBlock');
     const checkoutBtn = document.getElementById('checkoutBtn');
@@ -604,6 +639,22 @@ function updateCartTotals() {
     document.getElementById('cartSubtotal').textContent = '$' + subtotal.toFixed(2);
     document.getElementById('cartTaxAmount').textContent = '$' + taxAmount.toFixed(2);
     document.getElementById('cartTotal').textContent = total.toFixed(2);
+
+    const method = document.getElementById('cartPaymentMethod').value;
+    const cashRow = document.getElementById('cartCashRow');
+    const changeRow = document.getElementById('cartChangeRow');
+    const changeDueEl = document.getElementById('cartChangeDue');
+    if (method === 'cash') {
+        const tendered = parseFloat(document.getElementById('cartAmountTendered').value) || 0;
+        const changeDue = Math.max(0, tendered - total);
+        if (changeRow) {
+            changeRow.style.display = 'flex';
+            if (changeDueEl) changeDueEl.textContent = '$' + changeDue.toFixed(2);
+        }
+    } else {
+        if (cashRow) cashRow.style.display = 'none';
+        if (changeRow) changeRow.style.display = 'none';
+    }
 
     const discRow = document.getElementById('cartDiscountDisplay');
     const discAmountEl = document.getElementById('cartDiscountAmount');
@@ -661,16 +712,22 @@ async function handleCheckout() {
     const discValRaw = document.getElementById('cartDiscountValue').value;
     const discountValue = (discType === 'percent' || discType === 'fixed') && discValRaw
         ? parseFloat(discValRaw) : null;
+    const paymentMethod = document.getElementById('cartPaymentMethod').value || 'cash';
+    const amountTenderedEl = document.getElementById('cartAmountTendered');
+    const amountTendered = paymentMethod === 'cash' && amountTenderedEl
+        ? parseFloat(amountTenderedEl.value) : null;
 
     try {
-        const response = await fetch(`${API_BASE}/orders`, {
+        const response = await apiFetch(`${API_BASE}/orders`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 items: cart,
                 tax_rate: taxRate,
                 discount_type: discType || null,
-                discount_value: discountValue
+                discount_value: discountValue,
+                payment_method: paymentMethod,
+                amount_tendered: amountTendered
             })
         });
 
@@ -711,6 +768,20 @@ function showReceipt(order) {
     }
     document.getElementById('receiptTax').textContent = '$' + (order.tax_amount != null ? order.tax_amount : 0).toFixed(2);
     document.getElementById('receiptTotal').textContent = '$' + (order.total != null ? order.total : 0).toFixed(2);
+    const payMethod = order.payment_method || 'cash';
+    const payLabel = payMethod.charAt(0).toUpperCase() + payMethod.slice(1);
+    const receiptPaymentEl = document.getElementById('receiptPayment');
+    const receiptPaymentRow = document.getElementById('receiptPaymentRow');
+    const receiptChangeRow = document.getElementById('receiptChangeRow');
+    const receiptChangeEl = document.getElementById('receiptChange');
+    if (receiptPaymentEl) receiptPaymentEl.textContent = payLabel;
+    if (receiptPaymentRow) receiptPaymentRow.style.display = 'flex';
+    if (payMethod === 'cash' && order.change_due != null && order.change_due > 0) {
+        if (receiptChangeRow) receiptChangeRow.style.display = 'flex';
+        if (receiptChangeEl) receiptChangeEl.textContent = '$' + order.change_due.toFixed(2);
+    } else {
+        if (receiptChangeRow) receiptChangeRow.style.display = 'none';
+    }
     document.getElementById('receiptModal').style.display = 'flex';
 }
 
@@ -722,10 +793,85 @@ function closeReceiptModal() {
     document.getElementById('receiptModal').style.display = 'none';
 }
 
+function openRefundModal(orderId) {
+    document.getElementById('refundOrderId').value = orderId;
+    document.getElementById('refundReason').value = '';
+    document.getElementById('refundModal').style.display = 'flex';
+}
+
+function closeRefundModal() {
+    document.getElementById('refundModal').style.display = 'none';
+}
+
+function openVoidModal(orderId) {
+    document.getElementById('voidOrderId').value = orderId;
+    document.getElementById('voidReason').value = '';
+    document.getElementById('voidModal').style.display = 'flex';
+}
+
+function closeVoidModal() {
+    document.getElementById('voidModal').style.display = 'none';
+}
+
+async function handleRefundSubmit(e) {
+    e.preventDefault();
+    const orderId = parseInt(document.getElementById('refundOrderId').value);
+    const reason = document.getElementById('refundReason').value.trim() || null;
+    try {
+        const res = await apiFetch(`${API_BASE}/orders/${orderId}/refund`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ full: true, reason: reason }),
+        });
+        if (res.ok) {
+            const data = await res.json();
+            closeRefundModal();
+            showNotification('Refund processed: $' + (data.amount || 0).toFixed(2), 'success');
+            loadProducts();
+            loadOrders('home');
+            loadOrders('orders');
+        } else {
+            const err = await res.json().catch(() => ({}));
+            showNotification('Error: ' + (err.detail || 'Refund failed'), 'error');
+        }
+    } catch (err) {
+        showNotification('Network error.', 'error');
+    }
+}
+
+async function handleVoidSubmit(e) {
+    e.preventDefault();
+    const orderId = parseInt(document.getElementById('voidOrderId').value);
+    const reason = document.getElementById('voidReason').value.trim();
+    if (!reason) {
+        showNotification('Please enter a reason.', 'error');
+        return;
+    }
+    try {
+        const res = await apiFetch(`${API_BASE}/orders/${orderId}/void`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: reason }),
+        });
+        if (res.ok) {
+            closeVoidModal();
+            showNotification('Order voided.', 'success');
+            loadProducts();
+            loadOrders('home');
+            loadOrders('orders');
+        } else {
+            const err = await res.json().catch(() => ({}));
+            showNotification('Error: ' + (err.detail || 'Void failed'), 'error');
+        }
+    } catch (err) {
+        showNotification('Network error.', 'error');
+    }
+}
+
 // Orders Management
 async function loadOrders(page = 'home') {
     try {
-        const response = await fetch(`${API_BASE}/orders`);
+        const response = await apiFetch(`${API_BASE}/orders`);
         const orders = await response.json();
         renderOrders(orders, page);
     } catch (error) {
@@ -748,25 +894,37 @@ function renderOrders(orders, page = 'home') {
     // Sort by date, newest first
     orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     
+    const user = typeof getUser === 'function' ? getUser() : null;
+    const canRefundVoid = user && (user.role === 'manager' || user.role === 'admin');
+    
     container.innerHTML = orders.map(order => {
         const date = new Date(order.created_at);
         const dateStr = date.toLocaleString();
+        const isVoided = order.status === 'voided';
+        const paymentLabel = (order.payment_method || 'cash').charAt(0).toUpperCase() + (order.payment_method || 'cash').slice(1);
         
         return `
-            <div class="order-item">
+            <div class="order-item ${isVoided ? 'order-voided' : ''}" data-order-id="${order.id}">
                 <div class="order-header">
-                    <h4>Order #${order.id}</h4>
+                    <h4>Order #${order.id} ${isVoided ? '(Voided)' : ''}</h4>
                     <span class="order-total">$${order.total.toFixed(2)}</span>
                 </div>
+                <div class="order-meta">${dateStr} &middot; ${paymentLabel}</div>
                 <div class="order-items">
-                    ${order.items.map(item => `
+                    ${(order.items || []).map(item => `
                         <div class="order-item-detail">
                             <span>${item.product_name} x ${item.quantity}</span>
                             <span>$${item.subtotal.toFixed(2)}</span>
                         </div>
                     `).join('')}
                 </div>
-                <div class="order-date">${dateStr}</div>
+                ${order.void_reason ? `<div class="order-void-reason">Void reason: ${order.void_reason}</div>` : ''}
+                ${canRefundVoid && !isVoided ? `
+                    <div class="order-actions">
+                        <button type="button" class="btn-refund" onclick="openRefundModal(${order.id})">Refund</button>
+                        <button type="button" class="btn-void" onclick="openVoidModal(${order.id})">Void</button>
+                    </div>
+                ` : ''}
             </div>
         `;
     }).join('');

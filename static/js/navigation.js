@@ -69,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
             const targetPage = link.getAttribute('data-page');
+            if (!targetPage || link.classList.contains('nav-logout')) return;
             navigateToPage(targetPage);
             if (window.innerWidth <= 768) {
                 closeSidebar();
