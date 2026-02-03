@@ -8,23 +8,8 @@
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <!-- Login Screen -->
-    <div class="login-screen" id="loginScreen">
-        <div class="login-box">
-            <h1 class="login-title">POS System</h1>
-            <p class="login-subtitle">Sign in to continue</p>
-            <form id="loginForm" class="login-form">
-                <input type="text" id="loginUsername" placeholder="Username" required autocomplete="username">
-                <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password">
-                <p class="login-error" id="loginError"></p>
-                <button type="submit" class="login-btn">Sign In</button>
-            </form>
-            <p class="login-hint">Default: admin / admin123</p>
-        </div>
-    </div>
-
-    <!-- App (hidden until logged in) -->
-    <div class="app-wrap" id="appWrap" style="display: none;">
+    <!-- App -->
+    <div class="app-wrap" id="appWrap">
     <!-- Side Navigation Bar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -60,20 +45,12 @@
                     <span>Orders</span>
                 </a>
             </li>
-            <li id="navManagement" style="display: none;">
+            <li>
                 <a href="#" class="nav-link" data-page="management">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path d="M10 3.75V16.25M3.75 10H16.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                     <span>Management</span>
-                </a>
-            </li>
-            <li>
-                <a href="#" class="nav-link nav-logout" id="logoutBtn">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-                        <path d="M7.5 17.5H4.375A1.875 1.875 0 0 1 2.5 15.625V4.375A1.875 1.875 0 0 1 4.375 2.5H7.5M13.75 14.375L17.5 10l-3.75-4.375M17.5 10H7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Logout</span>
                 </a>
             </li>
         </ul>
@@ -360,7 +337,6 @@
     </div>
     </div><!-- end app-wrap -->
 
-    <script src="/static/js/auth.js"></script>
     <script src="/static/js/navigation.js"></script>
     <script src="/static/js/app.js"></script>
 </body>

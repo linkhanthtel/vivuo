@@ -6,12 +6,8 @@ let editingProductId = null;
 let filteredProducts = [];
 
 function apiFetch(url, options = {}) {
-    const headers = typeof getAuthHeaders === 'function' ? getAuthHeaders() : { 'Content-Type': 'application/json' };
-    const merged = { ...options, headers: { ...headers, ...(options.headers || {}) } };
-    return fetch(url, merged).then(res => {
-        if (res.status === 401 && typeof logout === 'function') logout();
-        return res;
-    });
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    return fetch(url, { ...options, headers });
 }
 
 // Notification system
@@ -41,10 +37,8 @@ function showNotification(message, type = 'info') {
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
-    if (typeof getToken === 'function' && getToken()) {
-        loadProducts();
-        loadOrders('home');
-    }
+    loadProducts();
+    loadOrders('home');
     
     // Form handlers
     const productForm = document.getElementById('productForm');
@@ -321,7 +315,7 @@ async function handleAddProduct(e) {
             }
         } else {
             const errorData = await response.json().catch(() => ({ detail: 'Failed to add product' }));
-            showNotification(`Error: ${errorData.detail || 'Failed to add product'}`, 'error');
+            showNotification('Error: ' + (errorData.detail || 'Failed to add product'), 'error');
         }
     } catch (error) {
         console.error('Error adding product:', error);
@@ -894,9 +888,6 @@ function renderOrders(orders, page = 'home') {
     // Sort by date, newest first
     orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     
-    const user = typeof getUser === 'function' ? getUser() : null;
-    const canRefundVoid = user && (user.role === 'manager' || user.role === 'admin');
-    
     container.innerHTML = orders.map(order => {
         const date = new Date(order.created_at);
         const dateStr = date.toLocaleString();
@@ -919,7 +910,7 @@ function renderOrders(orders, page = 'home') {
                     `).join('')}
                 </div>
                 ${order.void_reason ? `<div class="order-void-reason">Void reason: ${order.void_reason}</div>` : ''}
-                ${canRefundVoid && !isVoided ? `
+                ${!isVoided ? `
                     <div class="order-actions">
                         <button type="button" class="btn-refund" onclick="openRefundModal(${order.id})">Refund</button>
                         <button type="button" class="btn-void" onclick="openVoidModal(${order.id})">Void</button>
