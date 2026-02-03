@@ -1,30 +1,19 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session, relationship
 from pydantic import BaseModel
 from typing import List, Optional
-from datetime import datetime, timedelta
+from datetime import datetime
 import os
-from passlib.context import CryptContext
-from jose import JWTError, jwt
 
 # Database setup
 SQLALCHEMY_DATABASE_URL = "sqlite:///./pos.db"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
-
-
-# Auth config
-SECRET_KEY = os.environ.get("POS_SECRET_KEY", "change-me-in-production-use-openssl-rand-hex-32")
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 8  # 8 hours
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-oauth2_scheme = HTTPBearer(auto_error=False)
 
 
 def run_order_migration():
@@ -52,15 +41,6 @@ def run_order_migration():
                 conn.rollback()
 
 # Database Models
-class User(Base):
-    __tablename__ = "users"
-    id = Column(Integer, primary_key=True, index=True)
-    username = Column(String, unique=True, nullable=False, index=True)
-    password_hash = Column(String, nullable=False)
-    role = Column(String, nullable=False, default="cashier")  # cashier | manager | admin
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-
 class Product(Base):
     __tablename__ = "products"
     
@@ -104,7 +84,6 @@ class Refund(Base):
     amount = Column(Float, nullable=False)
     reason = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
 class OrderItem(Base):
     __tablename__ = "order_items"
@@ -122,36 +101,6 @@ class OrderItem(Base):
 # Create tables and run migration for new Order columns
 Base.metadata.create_all(bind=engine)
 run_order_migration()
-
-
-def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
-
-
-def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
-
-
-def create_access_token(data: dict) -> str:
-    to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-
-def get_user_by_username(db: Session, username: str) -> Optional[User]:
-    return db.query(User).filter(User.username == username).first()
-
-
-def seed_admin_user(db: Session):
-    if db.query(User).count() == 0:
-        admin = User(
-            username="admin",
-            password_hash=get_password_hash("admin123"),
-            role="admin",
-        )
-        db.add(admin)
-        db.commit()
 
 # Pydantic Models
 class ProductCreate(BaseModel):
@@ -218,25 +167,6 @@ class OrderResponse(BaseModel):
         from_attributes = True
 
 
-class LoginRequest(BaseModel):
-    username: str
-    password: str
-
-
-class UserResponse(BaseModel):
-    id: int
-    username: str
-    role: str
-    class Config:
-        from_attributes = True
-
-
-class TokenResponse(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-    user: UserResponse
-
-
 class RefundRequest(BaseModel):
     reason: Optional[str] = None
     full: Optional[bool] = True
@@ -261,68 +191,20 @@ def get_db():
         db.close()
 
 
-def get_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(oauth2_scheme),
-    db: Session = Depends(get_db),
-) -> User:
-    if not credentials:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-    token = credentials.credentials
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if not username:
-            raise HTTPException(status_code=401, detail="Invalid token")
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-    user = get_user_by_username(db, username)
-    if not user:
-        raise HTTPException(status_code=401, detail="User not found")
-    return user
-
-
-def require_roles(allowed_roles: List[str]):
-    def role_check(current_user: User = Depends(get_current_user)) -> User:
-        if current_user.role not in allowed_roles:
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
-        return current_user
-    return role_check
-
-
-# Seed admin on startup
-with SessionLocal() as db:
-    seed_admin_user(db)
-
-# API Routes (public)
+# API Routes
 @app.get("/", response_class=HTMLResponse)
 async def read_root():
     with open("templates/index.html", "r") as f:
         return HTMLResponse(content=f.read())
 
 
-@app.post("/api/auth/login", response_model=TokenResponse)
-def login(data: LoginRequest, db: Session = Depends(get_db)):
-    user = get_user_by_username(db, data.username)
-    if not user or not verify_password(data.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Incorrect username or password")
-    access_token = create_access_token(data={"sub": user.username})
-    return TokenResponse(
-        access_token=access_token,
-        user=UserResponse(id=user.id, username=user.username, role=user.role),
-    )
-
-
-@app.get("/api/auth/me", response_model=UserResponse)
-def auth_me(current_user: User = Depends(get_current_user)):
-    return UserResponse(id=current_user.id, username=current_user.username, role=current_user.role)
-
 @app.get("/api/products", response_model=List[ProductResponse])
-def get_products(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_products(db: Session = Depends(get_db)):
     products = db.query(Product).all()
     return products
 
 @app.post("/api/products", response_model=ProductResponse)
-def create_product(product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(require_roles(["manager", "admin"]))):
+def create_product(product: ProductCreate, db: Session = Depends(get_db)):
     db_product = Product(**product.dict())
     db.add(db_product)
     db.commit()
@@ -330,14 +212,14 @@ def create_product(product: ProductCreate, db: Session = Depends(get_db), curren
     return db_product
 
 @app.get("/api/products/{product_id}", response_model=ProductResponse)
-def get_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_product(product_id: int, db: Session = Depends(get_db)):
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
     return product
 
 @app.put("/api/products/{product_id}", response_model=ProductResponse)
-def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db), current_user: User = Depends(require_roles(["manager", "admin"]))):
+def update_product(product_id: int, product: ProductCreate, db: Session = Depends(get_db)):
     db_product = db.query(Product).filter(Product.id == product_id).first()
     if not db_product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -350,7 +232,7 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     return db_product
 
 @app.delete("/api/products/{product_id}")
-def delete_product(product_id: int, db: Session = Depends(get_db), current_user: User = Depends(require_roles(["manager", "admin"]))):
+def delete_product(product_id: int, db: Session = Depends(get_db)):
     db_product = db.query(Product).filter(Product.id == product_id).first()
     if not db_product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -360,7 +242,7 @@ def delete_product(product_id: int, db: Session = Depends(get_db), current_user:
     return {"message": "Product deleted successfully"}
 
 @app.post("/api/orders", response_model=OrderResponse)
-def create_order(order: OrderCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def create_order(order: OrderCreate, db: Session = Depends(get_db)):
     subtotal = 0.0
     order_items = []
 
@@ -457,7 +339,7 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db), current_user
 
 
 @app.get("/api/orders", response_model=List[OrderResponse])
-def get_orders(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_orders(db: Session = Depends(get_db)):
     orders = db.query(Order).all()
     result = []
     
@@ -496,7 +378,7 @@ def get_orders(db: Session = Depends(get_db), current_user: User = Depends(get_c
 
 
 @app.get("/api/orders/{order_id}", response_model=OrderResponse)
-def get_order(order_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_order(order_id: int, db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -533,12 +415,7 @@ def get_order(order_id: int, db: Session = Depends(get_db), current_user: User =
 
 
 @app.post("/api/orders/{order_id}/refund")
-def refund_order(
-    order_id: int,
-    body: RefundRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(["manager", "admin"])),
-):
+def refund_order(order_id: int, body: RefundRequest, db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
@@ -566,24 +443,14 @@ def refund_order(
                 product.stock += qty
             refund_amount += order_item.price * qty
     refund_amount = round(refund_amount, 2)
-    refund_record = Refund(
-        order_id=order_id,
-        amount=refund_amount,
-        reason=body.reason,
-        created_by_user_id=current_user.id,
-    )
+    refund_record = Refund(order_id=order_id, amount=refund_amount, reason=body.reason)
     db.add(refund_record)
     db.commit()
     return {"message": "Refund processed", "amount": refund_amount}
 
 
 @app.post("/api/orders/{order_id}/void")
-def void_order(
-    order_id: int,
-    body: VoidRequest,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(["manager", "admin"])),
-):
+def void_order(order_id: int, body: VoidRequest, db: Session = Depends(get_db)):
     order = db.query(Order).filter(Order.id == order_id).first()
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
