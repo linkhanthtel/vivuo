@@ -341,7 +341,6 @@ body.sidebar-open {
     min-height: 0;
     transition: margin-left 0.3s ease;
     padding: 24px;
-    padding-bottom: 24px;
     background: transparent;
     display: flex;
     flex-direction: column;
@@ -354,46 +353,6 @@ body.sidebar-open {
 
 .main-content.sidebar-collapsed {
     margin-left: 0;
-}
-
-.app-footer {
-    flex-shrink: 0;
-    width: 100%;
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-    padding: 16px 24px;
-    padding-bottom: calc(16px + var(--safe-area-bottom));
-    padding-left: calc(24px + var(--safe-area-left));
-    padding-right: calc(24px + var(--safe-area-right));
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
-}
-
-.app-footer-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    text-align: center;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.95);
-    letter-spacing: 0.02em;
-}
-
-.app-footer-sep {
-    margin: 0 0.5em;
-    opacity: 0.7;
-    user-select: none;
-}
-
-.app-footer a {
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-    transition: border-color 0.2s, opacity 0.2s;
-}
-
-.app-footer a:hover {
-    border-bottom-color: #fff;
-    opacity: 1;
 }
 
 /* Page Structure */
@@ -904,10 +863,9 @@ header h1 {
     line-height: 1.6;
     margin: 4px 0;
     flex: 1;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
     overflow: hidden;
+    max-height: 2.8em;
+    line-height: 1.4;
 }
 
 .product-stock {
@@ -2016,7 +1974,7 @@ header h1 {
     .main-content {
         margin-left: 0;
         padding: 20px;
-        padding-bottom: 0;
+        padding-bottom: 20px;
     }
     
     .main-layout {
@@ -2091,7 +2049,7 @@ header h1 {
     .main-content {
         margin-left: 0;
         padding: 16px;
-        padding-bottom: 0;
+        padding-bottom: 16px;
         padding-top: calc(56px + 16px + var(--safe-area-top));
     }
     
@@ -2208,7 +2166,7 @@ header h1 {
 @media (max-width: 480px) {
     .main-content {
         padding: 12px;
-        padding-bottom: 0;
+        padding-bottom: 12px;
         padding-top: calc(56px + 12px + var(--safe-area-top));
     }
     
@@ -2271,7 +2229,6 @@ header h1 {
 @media (min-width: 1200px) {
     .main-content {
         padding: 28px;
-        padding-bottom: 0;
     }
     
     .main-layout {
@@ -2399,7 +2356,6 @@ header h1 {
     .sidebar,
     .mobile-header,
     .sidebar-overlay,
-    .app-footer,
     #editModal,
     .notification {
         display: none !important;
