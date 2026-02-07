@@ -23,3 +23,7 @@ ENV/
 # OS
 .DS_Store
 Thumbs.db
+
+# Uploaded product images (keep folder via .gitkeep)
+/static/uploads/*
+!/static/uploads/.gitkeep
