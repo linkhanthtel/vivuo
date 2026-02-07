@@ -75,25 +75,22 @@
         <div class="page" id="page-home" data-page="home">
             <header class="page-header">
                 <h1>Point of Sale</h1>
-                <p class="page-subtitle">Cashier Dashboard</p>
             </header>
 
             <div class="main-layout">
-            <!-- Products Section - Main Large Area -->
             <div class="products-main-section">
                 <div class="section products-section">
                     <div class="products-top-bar">
-                        <h2>Products</h2>
                         <div class="products-controls-compact">
-                            <input type="text" id="searchProducts" class="control-search" placeholder="Search products...">
+                            <input type="text" id="searchProducts" class="control-search" placeholder="Search">
                             <select id="categoryFilter" class="control-select-compact">
-                                <option value="">All Categories</option>
+                                <option value="">Category</option>
                             </select>
                             <select id="sortBy" class="control-select-compact">
-                                <option value="name">Sort: Name</option>
-                                <option value="price-low">Price: Low</option>
-                                <option value="price-high">Price: High</option>
-                                <option value="stock">Stock: High</option>
+                                <option value="name">Name</option>
+                                <option value="price-low">Price ↑</option>
+                                <option value="price-high">Price ↓</option>
+                                <option value="stock">Stock</option>
                             </select>
                         </div>
                     </div>
@@ -101,10 +98,8 @@
                 </div>
             </div>
 
-            <!-- Cart Section - Fixed Sidebar -->
             <div class="cart-sidebar">
                 <div class="section cart-section">
-                    <h2>Shopping Cart</h2>
                     <div id="cartContainer">
                         <p class="empty-cart">Cart is empty</p>
                     </div>
@@ -114,8 +109,7 @@
                             <span id="cartSubtotal">$0.00</span>
                         </div>
                         <div class="cart-payment-row">
-                            <label for="cartPaymentMethod">Payment</label>
-                            <select id="cartPaymentMethod">
+                            <select id="cartPaymentMethod" aria-label="Payment method">
                                 <option value="cash">Cash</option>
                                 <option value="card">Card</option>
                                 <option value="mobile">Mobile</option>
@@ -123,23 +117,20 @@
                             </select>
                         </div>
                         <div id="cartCashRow" class="cart-cash-row">
-                            <label for="cartAmountTendered">Amount tendered</label>
-                            <input type="number" id="cartAmountTendered" min="0" step="0.01" placeholder="0.00">
+                            <input type="number" id="cartAmountTendered" min="0" step="0.01" placeholder="Amount tendered">
                         </div>
                         <div id="cartChangeRow" class="cart-summary-row" style="display: none;">
-                            <span>Change due</span>
+                            <span>Change</span>
                             <span id="cartChangeDue">$0.00</span>
                         </div>
                         <div class="cart-tax-row">
-                            <label for="cartTaxRate">Tax %</label>
-                            <input type="number" id="cartTaxRate" min="0" max="100" step="0.01" value="0" placeholder="0" title="Tax rate (e.g. 8 for 8%)">
+                            <input type="number" id="cartTaxRate" min="0" max="100" step="0.01" value="0" placeholder="Tax %" title="Tax rate (e.g. 8 for 8%)">
                         </div>
                         <div class="cart-discount-row">
-                            <label for="cartDiscountType">Discount</label>
-                            <select id="cartDiscountType">
-                                <option value="">None</option>
-                                <option value="percent">Percent %</option>
-                                <option value="fixed">Fixed $</option>
+                            <select id="cartDiscountType" aria-label="Discount type">
+                                <option value="">No discount</option>
+                                <option value="percent">% off</option>
+                                <option value="fixed">$ off</option>
                             </select>
                             <input type="number" id="cartDiscountValue" min="0" step="0.01" placeholder="0" style="display: none;">
                         </div>
@@ -160,33 +151,31 @@
             </div>
             </div>
 
-            <!-- Recent Orders on Home Page -->
             <div class="section orders-section">
-                <h2>Recent Orders</h2>
-                <button id="refreshOrdersBtn" class="refresh-btn">Refresh</button>
+                <div class="section-head-minimal">
+                    <span class="section-title-minimal">Recent orders</span>
+                    <button id="refreshOrdersBtn" class="refresh-btn">Refresh</button>
+                </div>
                 <div id="ordersContainer"></div>
             </div>
         </div>
 
-        <!-- Products Page (Browse All Products) -->
         <div class="page" id="page-products" data-page="products">
             <header class="page-header">
-                <h1>All Products</h1>
-                <p class="page-subtitle">Browse and manage product catalog</p>
+                <h1>Products</h1>
             </header>
             <div class="section products-section">
                 <div class="products-top-bar">
-                    <h2>Products</h2>
                     <div class="products-controls-compact">
-                        <input type="text" id="searchProductsPage" class="control-search" placeholder="Search products...">
+                        <input type="text" id="searchProductsPage" class="control-search" placeholder="Search">
                         <select id="categoryFilterPage" class="control-select-compact">
-                            <option value="">All Categories</option>
+                            <option value="">Category</option>
                         </select>
                         <select id="sortByPage" class="control-select-compact">
-                            <option value="name">Sort: Name</option>
-                            <option value="price-low">Price: Low</option>
-                            <option value="price-high">Price: High</option>
-                            <option value="stock">Stock: High</option>
+                            <option value="name">Name</option>
+                            <option value="price-low">Price ↑</option>
+                            <option value="price-high">Price ↓</option>
+                            <option value="stock">Stock</option>
                         </select>
                     </div>
                 </div>
@@ -194,52 +183,58 @@
             </div>
         </div>
 
-        <!-- Orders Page (All Orders History) -->
         <div class="page" id="page-orders" data-page="orders">
             <header class="page-header">
-                <h1>Order History</h1>
-                <p class="page-subtitle">View all past orders</p>
+                <h1>Orders</h1>
             </header>
             <div class="section orders-section-full">
-                <div class="orders-header">
-                    <h2>All Orders</h2>
+                <div class="section-head-minimal">
+                    <span class="section-title-minimal">Orders</span>
                     <button id="refreshOrdersPageBtn" class="refresh-btn">Refresh</button>
                 </div>
                 <div id="ordersPageContainer"></div>
             </div>
         </div>
 
-        <!-- Product Management Page -->
         <div class="page" id="page-management" data-page="management">
             <header class="page-header">
-                <h1>Product Management</h1>
-                <p class="page-subtitle">Add, edit, and manage products</p>
+                <h1>Management</h1>
             </header>
-            
             <div class="management-layout">
                 <div class="section management-form-section">
-                    <h2>Add New Product</h2>
                     <div class="product-form">
                         <form id="productForm">
                             <div class="form-grid">
-                                <input type="text" id="productName" placeholder="Product Name" required>
+                                <input type="text" id="productName" placeholder="Name" required>
                                 <input type="number" id="productPrice" placeholder="Price" step="0.01" required>
                                 <input type="text" id="productDescription" placeholder="Description">
                                 <input type="text" id="productCategory" placeholder="Category">
-                                <input type="url" id="productImageUrl" placeholder="Image URL (optional)">
-                                <input type="number" id="productStock" placeholder="Quantity/Stock" value="0" required>
+                                <div class="form-field form-field-full image-options-block">
+                                    <label class="image-upload-zone" id="productImageUploadZone">
+                                        <input type="file" id="productImageFile" accept="image/*" class="image-file-input" aria-label="Choose image">
+                                        <span class="image-upload-text">Choose image</span>
+                                        <span class="image-upload-hint">JPG, PNG, WebP · max 5MB</span>
+                                    </label>
+                                    <div class="image-preview-wrap product-image-preview-wrap" id="productImagePreviewWrap" style="display: none;">
+                                        <img id="productImagePreview" class="image-preview-img" alt="Preview">
+                                        <button type="button" class="image-preview-remove" id="productImagePreviewRemove" aria-label="Remove image">×</button>
+                                    </div>
+                                </div>
+                                <input type="number" id="productStock" placeholder="Stock" value="0" required>
                             </div>
-                            <button type="submit">Add Product</button>
+                            <button type="submit">Add</button>
                         </form>
                     </div>
                 </div>
 
                 <div class="section management-list-section">
-                    <h2>All Products</h2>
+                    <div class="section-head-minimal">
+                        <span class="section-title-minimal">Products</span>
+                    </div>
                     <div class="products-controls-compact">
-                        <input type="text" id="searchProductsManagement" class="control-search" placeholder="Search products...">
+                        <input type="text" id="searchProductsManagement" class="control-search" placeholder="Search">
                         <select id="categoryFilterManagement" class="control-select-compact">
-                            <option value="">All Categories</option>
+                            <option value="">Category</option>
                         </select>
                     </div>
                     <div id="productsManagementContainer"></div>
@@ -279,20 +274,34 @@
     <div id="editModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Edit Product</h2>
+                <h2>Edit</h2>
                 <span class="close-modal" onclick="closeEditModal()">&times;</span>
             </div>
             <form id="editProductForm">
                 <input type="hidden" id="editProductId">
-                <input type="text" id="editProductName" placeholder="Product Name" required>
+                <input type="text" id="editProductName" placeholder="Name" required>
                 <input type="number" id="editProductPrice" placeholder="Price" step="0.01" required>
                 <input type="text" id="editProductDescription" placeholder="Description">
                 <input type="text" id="editProductCategory" placeholder="Category">
-                <input type="url" id="editProductImageUrl" placeholder="Image URL (optional)">
-                <input type="number" id="editProductStock" placeholder="Quantity/Stock" required>
+                <div class="form-field form-field-full image-options-block image-options-in-modal">
+                    <div class="image-preview-wrap edit-current-wrap" id="editCurrentImageWrap" style="display: none;">
+                        <img id="editCurrentImage" class="image-preview-img" alt="Current">
+                        <span class="image-current-label">Current</span>
+                    </div>
+                    <label class="image-upload-zone" id="editProductImageUploadZone">
+                        <input type="file" id="editProductImageFile" accept="image/*" class="image-file-input" aria-label="Choose image">
+                        <span class="image-upload-text">Choose image</span>
+                        <span class="image-upload-hint">JPG, PNG, WebP · max 5MB</span>
+                    </label>
+                    <div class="image-preview-wrap edit-image-preview-wrap" id="editProductImagePreviewWrap" style="display: none;">
+                        <img id="editProductImagePreview" class="image-preview-img" alt="Preview">
+                        <button type="button" class="image-preview-remove" id="editProductImagePreviewRemove" aria-label="Remove image">×</button>
+                    </div>
+                </div>
+                <input type="number" id="editProductStock" placeholder="Stock" required>
                 <div class="modal-actions">
                     <button type="button" onclick="closeEditModal()" class="cancel-btn">Cancel</button>
-                    <button type="submit" class="save-btn">Save Changes</button>
+                    <button type="submit" class="save-btn">Save</button>
                 </div>
             </form>
         </div>
@@ -302,16 +311,15 @@
     <div id="refundModal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Refund Order</h2>
+                <h2>Refund</h2>
                 <span class="close-modal" onclick="closeRefundModal()">&times;</span>
             </div>
             <form id="refundForm">
                 <input type="hidden" id="refundOrderId">
-                <p>Refund full order?</p>
                 <textarea id="refundReason" placeholder="Reason (optional)" rows="2"></textarea>
                 <div class="modal-actions">
                     <button type="button" onclick="closeRefundModal()" class="cancel-btn">Cancel</button>
-                    <button type="submit" class="save-btn">Process Refund</button>
+                    <button type="submit" class="save-btn">Refund</button>
                 </div>
             </form>
         </div>
@@ -321,13 +329,12 @@
     <div id="voidModal" class="modal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Void Order</h2>
+                <h2>Void</h2>
                 <span class="close-modal" onclick="closeVoidModal()">&times;</span>
             </div>
             <form id="voidForm">
                 <input type="hidden" id="voidOrderId">
-                <label>Reason (required)</label>
-                <input type="text" id="voidReason" placeholder="e.g. Customer cancelled" required>
+                <input type="text" id="voidReason" placeholder="Reason (required)" required>
                 <div class="modal-actions">
                     <button type="button" onclick="closeVoidModal()" class="cancel-btn">Cancel</button>
                     <button type="submit" class="save-btn">Void Order</button>
