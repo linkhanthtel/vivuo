@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, File, UploadFile
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, text
@@ -8,6 +8,8 @@ from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
 import os
+import uuid
+import shutil
 
 # Database setup
 SQLALCHEMY_DATABASE_URL = "sqlite:///./pos.db"
@@ -179,7 +181,16 @@ class VoidRequest(BaseModel):
 # FastAPI app
 app = FastAPI(title="POS System")
 
-# Mount static files
+# Ensure uploads directory exists (for product images)
+UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "static", "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# Allowed image types for upload
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+MAX_UPLOAD_SIZE_MB = 5
+
+
+# Mount static files (serves /static/uploads/... for uploaded images)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Dependency to get DB session
@@ -189,6 +200,44 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+# ---- Image upload (for product images; works on all devices) ----
+@app.post("/api/upload/image")
+async def upload_image(file: UploadFile = File(...)):
+    """Accept an image file; save to static/uploads; return URL for use as product image."""
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image (e.g. JPEG, PNG)")
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Allowed formats: {', '.join(ALLOWED_IMAGE_EXTENSIONS)}",
+        )
+    size = 0
+    chunk_size = 1024 * 1024
+    max_size = MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    safe_name = f"{uuid.uuid4().hex}{ext}"
+    dest = os.path.join(UPLOAD_DIR, safe_name)
+    try:
+        with open(dest, "wb") as f:
+            while True:
+                chunk = await file.read(chunk_size)
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > max_size:
+                    os.remove(dest)
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"Image too large (max {MAX_UPLOAD_SIZE_MB} MB)",
+                    )
+                f.write(chunk)
+    except Exception as e:
+        if os.path.exists(dest):
+            os.remove(dest)
+        raise HTTPException(status_code=500, detail="Failed to save image")
+    return {"url": f"/static/uploads/{safe_name}"}
 
 
 # API Routes
