@@ -4,6 +4,10 @@ let products = [];
 let cart = [];
 let editingProductId = null;
 let filteredProducts = [];
+let productImageFile = null;
+let editProductImageFile = null;
+/** When editing, keep existing image URL if user doesn't upload a new file */
+let editCurrentImageUrl = null;
 
 function apiFetch(url, options = {}) {
     const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
@@ -35,17 +39,97 @@ function showNotification(message, type = 'info') {
     }, 4000);
 }
 
+// ---- Image upload only ----
+function setupImageOptions() {
+    const productFileInput = document.getElementById('productImageFile');
+    if (productFileInput) {
+        productFileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file && file.type.startsWith('image/')) {
+                productImageFile = file;
+                const wrap = document.getElementById('productImagePreviewWrap');
+                const img = document.getElementById('productImagePreview');
+                if (img) { img.src = URL.createObjectURL(file); img.onerror = () => { wrap.style.display = 'none'; }; }
+                if (wrap) wrap.style.display = 'block';
+                document.getElementById('productImageUploadZone').style.display = 'none';
+            }
+            e.target.value = '';
+        });
+    }
+    const productRemovePreview = document.getElementById('productImagePreviewRemove');
+    if (productRemovePreview) {
+        productRemovePreview.addEventListener('click', () => {
+            productImageFile = null;
+            document.getElementById('productImageUploadZone').style.display = '';
+            const wrap = document.getElementById('productImagePreviewWrap');
+            if (wrap) { wrap.style.display = 'none'; const i = document.getElementById('productImagePreview'); if (i) i.src = ''; }
+        });
+    }
+
+    const editFileInput = document.getElementById('editProductImageFile');
+    if (editFileInput) {
+        editFileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file && file.type.startsWith('image/')) {
+                editProductImageFile = file;
+                const wrap = document.getElementById('editProductImagePreviewWrap');
+                const img = document.getElementById('editProductImagePreview');
+                if (img) { img.src = URL.createObjectURL(file); img.onerror = () => { wrap.style.display = 'none'; }; }
+                if (wrap) wrap.style.display = 'block';
+                document.getElementById('editProductImageUploadZone').style.display = 'none';
+            }
+            e.target.value = '';
+        });
+    }
+    const editRemovePreview = document.getElementById('editProductImagePreviewRemove');
+    if (editRemovePreview) {
+        editRemovePreview.addEventListener('click', () => {
+            editProductImageFile = null;
+            document.getElementById('editProductImageUploadZone').style.display = '';
+            const wrap = document.getElementById('editProductImagePreviewWrap');
+            if (wrap) { wrap.style.display = 'none'; const i = document.getElementById('editProductImagePreview'); if (i) i.src = ''; }
+        });
+    }
+}
+
+function clearProductImage() {
+    productImageFile = null;
+    document.getElementById('productImageUploadZone').style.display = '';
+    const wrap = document.getElementById('productImagePreviewWrap');
+    if (wrap) { wrap.style.display = 'none'; const i = document.getElementById('productImagePreview'); if (i) i.src = ''; }
+}
+
+async function resolveProductImageUrl(formPrefix) {
+    const isEdit = formPrefix === 'edit';
+    const file = isEdit ? editProductImageFile : productImageFile;
+    if (file) {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await fetch(`${API_BASE}/upload/image`, { method: 'POST', body: formData });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || 'Image upload failed');
+        }
+        const data = await res.json();
+        return data.url || null;
+    }
+    if (isEdit && editCurrentImageUrl) return editCurrentImageUrl;
+    return null;
+}
+
 // Initialize app
 document.addEventListener('DOMContentLoaded', () => {
     loadProducts();
     loadOrders('home');
-    
+    setupImageOptions();
+
     // Form handlers
     const productForm = document.getElementById('productForm');
     if (productForm) {
         productForm.addEventListener('submit', handleAddProduct);
+        productForm.addEventListener('reset', () => { clearProductImage(); });
     }
-    
+
     const editProductForm = document.getElementById('editProductForm');
     if (editProductForm) {
         editProductForm.addEventListener('submit', handleUpdateProduct);
@@ -268,58 +352,56 @@ function filterAndSortProducts(page = 'home') {
 
 async function handleAddProduct(e) {
     e.preventDefault();
-    
-    const productData = {
-        name: document.getElementById('productName').value,
-        price: parseFloat(document.getElementById('productPrice').value),
-        description: document.getElementById('productDescription').value || null,
-        category: document.getElementById('productCategory').value || null,
-        image_url: document.getElementById('productImageUrl').value || null,
-        stock: parseInt(document.getElementById('productStock').value)
-    };
-    
-    // Validate required fields
-    if (!productData.name || !productData.price || productData.stock === undefined) {
-        alert('Please fill in all required fields (Name, Price, and Stock)');
+
+    const name = document.getElementById('productName').value;
+    const price = parseFloat(document.getElementById('productPrice').value);
+    const stock = parseInt(document.getElementById('productStock').value);
+
+    if (!name || !price || stock === undefined) {
+        showNotification('Please fill in all required fields (Name, Price, and Stock)', 'error');
         return;
     }
-    
-    if (productData.price <= 0) {
-        alert('Price must be greater than 0');
+    if (price <= 0) {
+        showNotification('Price must be greater than 0', 'error');
         return;
     }
-    
-    if (productData.stock < 0) {
-        alert('Stock cannot be negative');
+    if (stock < 0) {
+        showNotification('Stock cannot be negative', 'error');
         return;
     }
-    
+
     try {
+        const image_url = await resolveProductImageUrl('product');
+        const productData = {
+            name,
+            price,
+            description: document.getElementById('productDescription').value || null,
+            category: document.getElementById('productCategory').value || null,
+            image_url,
+            stock,
+        };
+
         const response = await apiFetch(`${API_BASE}/products`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(productData)
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(productData),
         });
-        
+
         if (response.ok) {
             const newProduct = await response.json();
             const form = document.getElementById('productForm');
             if (form) form.reset();
+            clearProductImage();
             loadProducts();
             showNotification(`Product "${newProduct.name}" has been saved to the database!`, 'success');
-            // Navigate to management page to see the new product
-            if (typeof navigateToPage === 'function') {
-                navigateToPage('management');
-            }
+            if (typeof navigateToPage === 'function') navigateToPage('management');
         } else {
             const errorData = await response.json().catch(() => ({ detail: 'Failed to add product' }));
             showNotification('Error: ' + (errorData.detail || 'Failed to add product'), 'error');
         }
-    } catch (error) {
-        console.error('Error adding product:', error);
-        showNotification('Network error: Could not connect to server. Please check if the server is running.', 'error');
+    } catch (err) {
+        console.error('Error adding product:', err);
+        showNotification(err.message || 'Could not add product. If you chose an image, check size (max 5MB) and format.', 'error');
     }
 }
 
@@ -425,23 +507,42 @@ function renderProductsManagement(containerEl) {
 async function openEditModal(productId) {
     const product = products.find(p => p.id === productId);
     if (!product) return;
-    
+
     editingProductId = productId;
+    editProductImageFile = null;
+    editCurrentImageUrl = product.image_url || null;
     document.getElementById('editProductId').value = productId;
     document.getElementById('editProductName').value = product.name;
     document.getElementById('editProductPrice').value = product.price;
     document.getElementById('editProductDescription').value = product.description || '';
     document.getElementById('editProductCategory').value = product.category || '';
-    document.getElementById('editProductImageUrl').value = product.image_url || '';
     document.getElementById('editProductStock').value = product.stock;
-    
+
+    const currentWrap = document.getElementById('editCurrentImageWrap');
+    const currentImg = document.getElementById('editCurrentImage');
+    if (product.image_url && currentWrap && currentImg) {
+        currentImg.src = product.image_url;
+        currentImg.onerror = () => { currentWrap.style.display = 'none'; };
+        currentWrap.style.display = 'block';
+    } else if (currentWrap) {
+        currentWrap.style.display = 'none';
+    }
+    document.getElementById('editProductImagePreviewWrap').style.display = 'none';
+    document.getElementById('editProductImageUploadZone').style.display = '';
+
     document.getElementById('editModal').style.display = 'flex';
 }
 
 function closeEditModal() {
     document.getElementById('editModal').style.display = 'none';
     editingProductId = null;
+    editProductImageFile = null;
+    editCurrentImageUrl = null;
     document.getElementById('editProductForm').reset();
+    document.getElementById('editProductImagePreviewWrap').style.display = 'none';
+    document.getElementById('editProductImageUploadZone').style.display = '';
+    const cur = document.getElementById('editCurrentImageWrap');
+    if (cur) cur.style.display = 'none';
 }
 
 // Close modals when clicking outside
@@ -454,32 +555,34 @@ document.addEventListener('click', (e) => {
 
 async function handleUpdateProduct(e) {
     e.preventDefault();
-    
+
     const productId = parseInt(document.getElementById('editProductId').value);
-    const productData = {
-        name: document.getElementById('editProductName').value,
-        price: parseFloat(document.getElementById('editProductPrice').value),
-        description: document.getElementById('editProductDescription').value || null,
-        category: document.getElementById('editProductCategory').value || null,
-        image_url: document.getElementById('editProductImageUrl').value || null,
-        stock: parseInt(document.getElementById('editProductStock').value)
-    };
-    
-    // Validate
-    if (!productData.name || !productData.price || productData.stock === undefined) {
-        alert('Please fill in all required fields');
+    const name = document.getElementById('editProductName').value;
+    const price = parseFloat(document.getElementById('editProductPrice').value);
+    const stock = parseInt(document.getElementById('editProductStock').value);
+
+    if (!name || !price || stock === undefined) {
+        showNotification('Please fill in all required fields', 'error');
         return;
     }
-    
+
     try {
+        const image_url = await resolveProductImageUrl('edit');
+        const productData = {
+            name,
+            price,
+            description: document.getElementById('editProductDescription').value || null,
+            category: document.getElementById('editProductCategory').value || null,
+            image_url,
+            stock,
+        };
+
         const response = await apiFetch(`${API_BASE}/products/${productId}`, {
             method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(productData)
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(productData),
         });
-        
+
         if (response.ok) {
             const updatedProduct = await response.json();
             closeEditModal();
@@ -489,9 +592,9 @@ async function handleUpdateProduct(e) {
             const errorData = await response.json().catch(() => ({ detail: 'Failed to update product' }));
             showNotification(`Error: ${errorData.detail || 'Failed to update product'}`, 'error');
         }
-    } catch (error) {
-        console.error('Error updating product:', error);
-        showNotification('Network error: Could not connect to server.', 'error');
+    } catch (err) {
+        console.error('Error updating product:', err);
+        showNotification(err.message || 'Could not update product. If you chose an image, check size (max 5MB) and format.', 'error');
     }
 }
 
