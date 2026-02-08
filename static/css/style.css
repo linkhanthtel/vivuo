@@ -355,6 +355,53 @@ body.sidebar-open {
     margin-left: 0;
 }
 
+.app-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -1px 0 0 rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-footer-line {
+    line-height: 1.5;
+}
+
+.app-footer-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 10px 16px;
+    color: rgba(255, 255, 255, 0.95);
+    text-decoration: none;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-footer-whatsapp:hover {
+    background: rgba(37, 211, 102, 0.12);
+    border-color: rgba(37, 211, 102, 0.25);
+    box-shadow: 0 0 20px rgba(37, 211, 102, 0.08);
+}
+
+.app-footer-whatsapp-icon {
+    flex-shrink: 0;
+}
+
 /* Page Structure */
 .page {
     display: none !important;
@@ -2356,6 +2403,7 @@ header h1 {
     .sidebar,
     .mobile-header,
     .sidebar-overlay,
+    .app-footer,
     #editModal,
     .notification {
         display: none !important;
