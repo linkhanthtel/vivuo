@@ -93,9 +93,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Overlay click closes sidebar
+    // Overlay click closes sidebars
     if (sidebarOverlay) {
-        sidebarOverlay.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', () => {
+            closeSidebar();
+            if (typeof window.closeCartSidebar === 'function') {
+                window.closeCartSidebar();
+            }
+        });
     }
 
     // Close sidebar when clicking outside on mobile/tablet
