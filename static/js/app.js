@@ -146,6 +146,33 @@ document.addEventListener('DOMContentLoaded', () => {
         refreshOrdersBtn.addEventListener('click', () => loadOrders('home'));
     }
     
+    // Cart sidebar handlers
+    const mobileCartBtn = document.getElementById('mobileCartBtn');
+    if (mobileCartBtn) {
+        mobileCartBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCartSidebar();
+        });
+    }
+    
+    const desktopCartBtn = document.getElementById('desktopCartBtn');
+    if (desktopCartBtn) {
+        desktopCartBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCartSidebar();
+        });
+    }
+    
+    const cartSidebarToggle = document.getElementById('cartSidebarToggle');
+    if (cartSidebarToggle) {
+        cartSidebarToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeCartSidebar();
+        });
+    }
+    
+    // Close cart sidebar when clicking outside (handled by navigation.js overlay handler)
+    
     const refreshOrdersPageBtn = document.getElementById('refreshOrdersPageBtn');
     if (refreshOrdersPageBtn) {
         refreshOrdersPageBtn.addEventListener('click', () => loadOrders('orders'));
@@ -767,6 +794,27 @@ function renderCart() {
     const container = document.getElementById('cartContainer');
     const checkoutBtn = document.getElementById('checkoutBtn');
     const block = document.getElementById('cartTotalsBlock');
+    const cartBadge = document.getElementById('cartBadge');
+    const cartBadgeDesktop = document.getElementById('cartBadgeDesktop');
+
+    // Update cart badges
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    if (cartBadge) {
+        if (totalItems > 0) {
+            cartBadge.textContent = totalItems;
+            cartBadge.style.display = 'flex';
+        } else {
+            cartBadge.style.display = 'none';
+        }
+    }
+    if (cartBadgeDesktop) {
+        if (totalItems > 0) {
+            cartBadgeDesktop.textContent = totalItems;
+            cartBadgeDesktop.style.display = 'flex';
+        } else {
+            cartBadgeDesktop.style.display = 'none';
+        }
+    }
 
     if (cart.length === 0) {
         container.innerHTML = '<p class="empty-cart">Cart is empty</p>';
@@ -800,6 +848,41 @@ function renderCart() {
 
     updateCartTotals();
 }
+
+function openCartSidebar() {
+    const cartSidebar = document.getElementById('cartSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (cartSidebar) {
+        cartSidebar.classList.add('collapsed');
+    }
+    if (overlay) {
+        overlay.classList.add('visible');
+        overlay.setAttribute('aria-hidden', 'false');
+    }
+    document.body.classList.add('sidebar-open');
+}
+
+function closeCartSidebar() {
+    const cartSidebar = document.getElementById('cartSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (cartSidebar) {
+        cartSidebar.classList.remove('collapsed');
+    }
+    // Only remove overlay if no other sidebar is open
+    const leftSidebar = document.getElementById('sidebar');
+    if (overlay && (!leftSidebar || !leftSidebar.classList.contains('collapsed'))) {
+        overlay.classList.remove('visible');
+        overlay.setAttribute('aria-hidden', 'true');
+    }
+    // Only remove body class if no sidebar is open
+    if (!leftSidebar || !leftSidebar.classList.contains('collapsed')) {
+        document.body.classList.remove('sidebar-open');
+    }
+}
+
+// Export for use in navigation.js
+window.openCartSidebar = openCartSidebar;
+window.closeCartSidebar = closeCartSidebar;
 
 async function handleCheckout() {
     if (cart.length === 0) return;
@@ -836,6 +919,7 @@ async function handleCheckout() {
             renderCart();
             loadProducts();
             loadOrders('home');
+            closeCartSidebar();
         } else {
             const err = await response.json().catch(() => ({}));
             showNotification('Error: ' + (err.detail || 'Failed to create order'), 'error');
