@@ -26,8 +26,8 @@ function navigateToPage(pageName) {
         console.error('Page not found:', pageName);
     }
 
-    // Close sidebar on mobile after navigation
-    if (window.innerWidth <= 768) {
+    // Close sidebar on mobile/tablet after navigation
+    if (window.innerWidth <= 1024) {
         closeSidebar();
     }
 
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetPage = link.getAttribute('data-page');
             if (!targetPage) return;
             navigateToPage(targetPage);
-            if (window.innerWidth <= 768) {
+            if (window.innerWidth <= 1024) {
                 closeSidebar();
             }
         });
@@ -98,9 +98,9 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebarOverlay.addEventListener('click', closeSidebar);
     }
 
-    // Close sidebar when clicking outside on mobile
+    // Close sidebar when clicking outside on mobile/tablet
     document.addEventListener('click', (e) => {
-        if (window.innerWidth <= 768) {
+        if (window.innerWidth <= 1024) {
             if (sidebar && sidebar.classList.contains('collapsed') &&
                 !sidebar.contains(e.target) &&
                 mobileMenuBtn && !mobileMenuBtn.contains(e.target) &&
@@ -110,13 +110,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Update aria-hidden attributes based on screen size
+    function updateAriaAttributes() {
+        const mobileHeader = document.getElementById('mobileHeader');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        
+        if (window.innerWidth <= 1024) {
+            // Tablet/mobile: show mobile header
+            if (mobileHeader) mobileHeader.setAttribute('aria-hidden', 'false');
+            if (sidebarOverlay) sidebarOverlay.setAttribute('aria-hidden', 'false');
+        } else {
+            // Desktop: hide mobile header
+            if (mobileHeader) mobileHeader.setAttribute('aria-hidden', 'true');
+            if (sidebarOverlay) sidebarOverlay.setAttribute('aria-hidden', 'true');
+        }
+    }
+
     // Handle window resize
     window.addEventListener('resize', () => {
-        if (window.innerWidth > 768) {
-            closeSidebar();
-            if (sidebarOverlay) sidebarOverlay.classList.remove('visible');
+        updateAriaAttributes();
+        
+        // On desktop (> 1024px), sidebar should be always visible
+        if (window.innerWidth > 1024) {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.classList.remove('collapsed');
+            }
+            if (sidebarOverlay) {
+                sidebarOverlay.classList.remove('visible');
+            }
+            document.body.classList.remove('sidebar-open');
         }
     });
+    
+    // Initialize aria attributes on load
+    updateAriaAttributes();
 
     // Initialize: hide all pages, then show home
     setTimeout(() => {

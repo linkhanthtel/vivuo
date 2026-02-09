@@ -2018,10 +2018,36 @@ header h1 {
 
 /* ========== Tablet (1024px and below) ========== */
 @media (max-width: 1024px) {
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3);
+    }
+    
+    .sidebar.collapsed {
+        transform: translateX(0);
+    }
+    
+    .sidebar-toggle {
+        display: flex;
+    }
+    
+    .mobile-header {
+        display: flex;
+    }
+    
+    .sidebar-overlay {
+        display: block;
+    }
+    
     .main-content {
         margin-left: 0;
         padding: 20px;
         padding-bottom: 20px;
+        padding-top: calc(56px + 20px + var(--safe-area-top));
+    }
+    
+    .main-content.sidebar-collapsed {
+        margin-left: 0;
     }
     
     .main-layout {
