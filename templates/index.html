@@ -72,10 +72,77 @@
             <span></span>
         </button>
         <h1 class="mobile-header-title">POS</h1>
+        <button type="button" class="cart-toggle-btn" id="mobileCartBtn" aria-label="Open cart">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
+        </button>
     </header>
 
     <!-- Sidebar overlay (mobile) -->
     <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- Cart Sidebar (Right Side) -->
+    <nav class="cart-sidebar" id="cartSidebar">
+        <div class="cart-sidebar-header">
+            <h2 class="cart-sidebar-title">Cart</h2>
+            <button class="cart-sidebar-toggle" id="cartSidebarToggle" aria-label="Close cart">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+        <div class="cart-sidebar-content">
+            <div id="cartContainer">
+                <p class="empty-cart">Cart is empty</p>
+            </div>
+            <div id="cartTotalsBlock" class="cart-totals-block" style="display: none;">
+                <div class="cart-summary-row">
+                    <span>Subtotal</span>
+                    <span id="cartSubtotal">$0.00</span>
+                </div>
+                <div class="cart-payment-row">
+                    <select id="cartPaymentMethod" aria-label="Payment method">
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="mobile">Mobile</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div id="cartCashRow" class="cart-cash-row">
+                    <input type="number" id="cartAmountTendered" min="0" step="0.01" placeholder="Amount tendered">
+                </div>
+                <div id="cartChangeRow" class="cart-summary-row" style="display: none;">
+                    <span>Change</span>
+                    <span id="cartChangeDue">$0.00</span>
+                </div>
+                <div class="cart-tax-row">
+                    <input type="number" id="cartTaxRate" min="0" max="100" step="0.01" value="0" placeholder="Tax %" title="Tax rate (e.g. 8 for 8%)">
+                </div>
+                <div class="cart-discount-row">
+                    <select id="cartDiscountType" aria-label="Discount type">
+                        <option value="">No discount</option>
+                        <option value="percent">% off</option>
+                        <option value="fixed">$ off</option>
+                    </select>
+                    <input type="number" id="cartDiscountValue" min="0" step="0.01" placeholder="0" style="display: none;">
+                </div>
+                <div id="cartDiscountDisplay" class="cart-summary-row" style="display: none;">
+                    <span>Discount</span>
+                    <span id="cartDiscountAmount">-$0.00</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Tax</span>
+                    <span id="cartTaxAmount">$0.00</span>
+                </div>
+                <div class="cart-total">
+                    <strong>Total: $<span id="cartTotal">0.00</span></strong>
+                </div>
+            </div>
+            <button id="checkoutBtn" class="checkout-btn" disabled>Checkout</button>
+        </div>
+    </nav>
 
     <!-- Main Content Area -->
     <div class="main-content" id="mainContent">
@@ -84,10 +151,15 @@
         <div class="page" id="page-home" data-page="home">
             <header class="page-header">
                 <h1>Point of Sale</h1>
+                <button type="button" class="cart-toggle-btn desktop-cart-btn" id="desktopCartBtn" aria-label="Open cart">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span class="cart-badge-desktop" id="cartBadgeDesktop" style="display: none;">0</span>
+                </button>
             </header>
 
-            <div class="main-layout">
-            <div class="products-main-section">
+            <div class="products-section-wrapper">
                 <div class="section products-section">
                     <div class="products-top-bar">
                         <div class="products-controls-compact">
@@ -105,59 +177,6 @@
                     </div>
                     <div id="productsContainer"></div>
                 </div>
-            </div>
-
-            <div class="cart-sidebar">
-                <div class="section cart-section">
-                    <div id="cartContainer">
-                        <p class="empty-cart">Cart is empty</p>
-                    </div>
-                    <div id="cartTotalsBlock" class="cart-totals-block" style="display: none;">
-                        <div class="cart-summary-row">
-                            <span>Subtotal</span>
-                            <span id="cartSubtotal">$0.00</span>
-                        </div>
-                        <div class="cart-payment-row">
-                            <select id="cartPaymentMethod" aria-label="Payment method">
-                                <option value="cash">Cash</option>
-                                <option value="card">Card</option>
-                                <option value="mobile">Mobile</option>
-                                <option value="other">Other</option>
-                            </select>
-                        </div>
-                        <div id="cartCashRow" class="cart-cash-row">
-                            <input type="number" id="cartAmountTendered" min="0" step="0.01" placeholder="Amount tendered">
-                        </div>
-                        <div id="cartChangeRow" class="cart-summary-row" style="display: none;">
-                            <span>Change</span>
-                            <span id="cartChangeDue">$0.00</span>
-                        </div>
-                        <div class="cart-tax-row">
-                            <input type="number" id="cartTaxRate" min="0" max="100" step="0.01" value="0" placeholder="Tax %" title="Tax rate (e.g. 8 for 8%)">
-                        </div>
-                        <div class="cart-discount-row">
-                            <select id="cartDiscountType" aria-label="Discount type">
-                                <option value="">No discount</option>
-                                <option value="percent">% off</option>
-                                <option value="fixed">$ off</option>
-                            </select>
-                            <input type="number" id="cartDiscountValue" min="0" step="0.01" placeholder="0" style="display: none;">
-                        </div>
-                        <div id="cartDiscountDisplay" class="cart-summary-row" style="display: none;">
-                            <span>Discount</span>
-                            <span id="cartDiscountAmount">-$0.00</span>
-                        </div>
-                        <div class="cart-summary-row">
-                            <span>Tax</span>
-                            <span id="cartTaxAmount">$0.00</span>
-                        </div>
-                        <div class="cart-total">
-                            <strong>Total: $<span id="cartTotal">0.00</span></strong>
-                        </div>
-                    </div>
-                    <button id="checkoutBtn" class="checkout-btn" disabled>Checkout</button>
-                </div>
-            </div>
             </div>
 
             <div class="section orders-section">
