@@ -11,12 +11,24 @@
 
 ---
 
-## Running tests
+## Python version
 
-From the project root:
+Use **Python 3.10, 3.11, or 3.12**. Python 3.14 (and some 3.13) do not have pre-built wheels for `pydantic-core`; `pip install` will try to build from source and fail.
+
+If you use **pyenv**, the repo has a `.python-version` set to `3.11`. Otherwise create the venv with an explicit interpreter:
 
 ```bash
-# Install dev deps (if not already)
+# Example: use Python 3.11
+python3.11 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+```
+
+## Running tests
+
+From the project root (with the correct Python and venv activated):
+
+```bash
+# Install deps (if not already)
 pip install -r requirements.txt
 
 # Run all tests
@@ -63,3 +75,9 @@ Testing uses:
 - **pytest-asyncio** – for async support if you add async tests later
 
 All are listed in `requirements.txt`.
+
+---
+
+## Troubleshooting
+
+**`Failed building wheel for pydantic-core`** – You are likely on Python 3.14 (or 3.13 without a wheel). Use Python 3.10, 3.11, or 3.12 and recreate the venv (see **Python version** above).
