@@ -273,3 +273,30 @@ def test_void_order_already_voided(client: TestClient):
     response = client.post(f"/api/orders/{order_id}/void", json={"reason": "Second void"})
     assert response.status_code == 400
     assert "already voided" in response.json()["detail"].lower()
+
+
+# ---- Image upload ----
+def test_upload_image_success(client: TestClient):
+    # Minimal PNG (1x1) so we don't rely on external files
+    png_bytes = (
+        b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
+        b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82"
+    )
+    response = client.post(
+        "/api/upload/image",
+        files={"file": ("test.png", png_bytes, "image/png")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "url" in data
+    assert "/static/uploads/" in data["url"]
+    assert data["url"].endswith(".png")
+
+
+def test_upload_image_invalid_type(client: TestClient):
+    response = client.post(
+        "/api/upload/image",
+        files={"file": ("file.txt", b"not an image", "text/plain")},
+    )
+    assert response.status_code == 400
+    assert "image" in response.json()["detail"].lower()
