@@ -85,17 +85,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Mobile header menu button
+    // Mobile header menu button - use capture so we run before other handlers
     if (mobileMenuBtn) {
         mobileMenuBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             e.stopPropagation();
             openSidebar();
-        });
+        }, true);
     }
 
-    // Overlay click closes sidebars
+    // Overlay click closes sidebars (only when overlay is visible and click is on the overlay itself)
     if (sidebarOverlay) {
-        sidebarOverlay.addEventListener('click', () => {
+        sidebarOverlay.addEventListener('click', (e) => {
+            if (e.target !== sidebarOverlay) return;
             closeSidebar();
             if (typeof window.closeCartSidebar === 'function') {
                 window.closeCartSidebar();

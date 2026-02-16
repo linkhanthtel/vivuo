@@ -14,6 +14,19 @@ function apiFetch(url, options = {}) {
     return fetch(url, { ...options, headers });
 }
 
+/** Turn API error response (e.g. 422 validation) into a short message for the user. */
+function getFriendlyErrorMessage(response, data, fallback) {
+    if (data && data.detail) {
+        if (Array.isArray(data.detail) && data.detail.length > 0) {
+            const first = data.detail[0];
+            const msg = first.msg || (typeof first === 'string' ? first : null);
+            if (msg) return msg.replace(/^Value error,?\s*/i, '').trim();
+        }
+        if (typeof data.detail === 'string') return data.detail;
+    }
+    return fallback || 'Something went wrong. Please try again.';
+}
+
 // Notification system
 function showNotification(message, type = 'info') {
     // Remove existing notification if any
@@ -145,14 +158,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (refreshOrdersBtn) {
         refreshOrdersBtn.addEventListener('click', () => loadOrders('home'));
     }
+
+    const helpLink = document.getElementById('helpLink');
+    if (helpLink) {
+        helpLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            openHelpModal();
+            if (window.innerWidth <= 1024 && typeof closeSidebar === 'function') closeSidebar();
+        });
+    }
     
     // Cart sidebar handlers
     const mobileCartBtn = document.getElementById('mobileCartBtn');
     if (mobileCartBtn) {
         mobileCartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
             e.stopPropagation();
             openCartSidebar();
-        });
+        }, true);
     }
     
     const desktopCartBtn = document.getElementById('desktopCartBtn');
@@ -423,8 +446,8 @@ async function handleAddProduct(e) {
             showNotification(`Product "${newProduct.name}" has been saved to the database!`, 'success');
             if (typeof navigateToPage === 'function') navigateToPage('management');
         } else {
-            const errorData = await response.json().catch(() => ({ detail: 'Failed to add product' }));
-            showNotification('Error: ' + (errorData.detail || 'Failed to add product'), 'error');
+            const errorData = await response.json().catch(() => ({}));
+            showNotification(getFriendlyErrorMessage(response, errorData, 'Failed to add product'), 'error');
         }
     } catch (err) {
         console.error('Error adding product:', err);
@@ -437,7 +460,12 @@ function renderProducts(containerEl = null) {
     if (!container) return;
     
     if (filteredProducts.length === 0) {
-        container.innerHTML = '<p class="empty-cart">No products found</p>';
+        const isHomeEmpty = (container.id === 'productsContainer' && products.length === 0);
+        if (isHomeEmpty) {
+            container.innerHTML = '<div class="empty-state"><p class="empty-state-title">No products yet</p><p class="empty-state-text">Add your first product in <strong>Management</strong> (menu) so you can start making sales.</p></div>';
+        } else {
+            container.innerHTML = '<p class="empty-cart">No products found. Try a different search or filter.</p>';
+        }
         return;
     }
     
@@ -578,6 +606,7 @@ document.addEventListener('click', (e) => {
     if (e.target === document.getElementById('receiptModal')) closeReceiptModal();
     if (e.target === document.getElementById('refundModal')) closeRefundModal();
     if (e.target === document.getElementById('voidModal')) closeVoidModal();
+    if (e.target === document.getElementById('helpModal')) closeHelpModal();
 });
 
 async function handleUpdateProduct(e) {
@@ -616,8 +645,8 @@ async function handleUpdateProduct(e) {
             loadProducts();
             showNotification(`Product "${updatedProduct.name}" has been updated in the database!`, 'success');
         } else {
-            const errorData = await response.json().catch(() => ({ detail: 'Failed to update product' }));
-            showNotification(`Error: ${errorData.detail || 'Failed to update product'}`, 'error');
+            const errorData = await response.json().catch(() => ({}));
+            showNotification(getFriendlyErrorMessage(response, errorData, 'Failed to update product'), 'error');
         }
     } catch (err) {
         console.error('Error updating product:', err);
@@ -642,8 +671,8 @@ async function deleteProduct(productId) {
             loadProducts();
             showNotification(`Product "${productName}" has been deleted from the database.`, 'success');
         } else {
-            const errorData = await response.json().catch(() => ({ detail: 'Failed to delete product' }));
-            showNotification(`Error: ${errorData.detail || 'Failed to delete product'}`, 'error');
+            const errorData = await response.json().catch(() => ({}));
+            showNotification(getFriendlyErrorMessage(response, errorData, 'Failed to delete product'), 'error');
         }
     } catch (error) {
         console.error('Error deleting product:', error);
@@ -922,7 +951,7 @@ async function handleCheckout() {
             closeCartSidebar();
         } else {
             const err = await response.json().catch(() => ({}));
-            showNotification('Error: ' + (err.detail || 'Failed to create order'), 'error');
+            showNotification(getFriendlyErrorMessage(response, err, 'Failed to create order'), 'error');
         }
     } catch (e) {
         console.error('Error creating order:', e);
@@ -984,6 +1013,16 @@ function closeRefundModal() {
     document.getElementById('refundModal').style.display = 'none';
 }
 
+function openHelpModal() {
+    const modal = document.getElementById('helpModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function closeHelpModal() {
+    const modal = document.getElementById('helpModal');
+    if (modal) modal.style.display = 'none';
+}
+
 function openVoidModal(orderId) {
     document.getElementById('voidOrderId').value = orderId;
     document.getElementById('voidReason').value = '';
@@ -998,6 +1037,7 @@ async function handleRefundSubmit(e) {
     e.preventDefault();
     const orderId = parseInt(document.getElementById('refundOrderId').value);
     const reason = document.getElementById('refundReason').value.trim() || null;
+    if (!confirm('Process full refund for this order? Stock will be restored.')) return;
     try {
         const res = await apiFetch(`${API_BASE}/orders/${orderId}/refund`, {
             method: 'POST',
@@ -1013,7 +1053,7 @@ async function handleRefundSubmit(e) {
             loadOrders('orders');
         } else {
             const err = await res.json().catch(() => ({}));
-            showNotification('Error: ' + (err.detail || 'Refund failed'), 'error');
+            showNotification(getFriendlyErrorMessage(res, err, 'Refund failed'), 'error');
         }
     } catch (err) {
         showNotification('Network error.', 'error');
@@ -1028,6 +1068,7 @@ async function handleVoidSubmit(e) {
         showNotification('Please enter a reason.', 'error');
         return;
     }
+    if (!confirm('Void this order? Stock will be restored. This cannot be undone.')) return;
     try {
         const res = await apiFetch(`${API_BASE}/orders/${orderId}/void`, {
             method: 'POST',
@@ -1042,7 +1083,7 @@ async function handleVoidSubmit(e) {
             loadOrders('orders');
         } else {
             const err = await res.json().catch(() => ({}));
-            showNotification('Error: ' + (err.detail || 'Void failed'), 'error');
+            showNotification(getFriendlyErrorMessage(res, err, 'Void failed'), 'error');
         }
     } catch (err) {
         showNotification('Network error.', 'error');

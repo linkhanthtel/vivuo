@@ -167,14 +167,14 @@ body {
     flex-shrink: 0;
 }
 
-/* Mobile header (hidden on desktop) */
+/* Mobile header (hidden on desktop) - must stay above overlay so hamburger/cart are always clickable */
 .mobile-header {
     display: none;
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    z-index: var(--z-sidebar);
+    z-index: 1002;
     height: 56px;
     padding: 0 16px;
     flex-direction: row;
@@ -214,6 +214,8 @@ body {
     cursor: pointer;
     padding: 10px;
     -webkit-tap-highlight-color: transparent;
+    position: relative;
+    z-index: 2;
 }
 
 .mobile-menu-btn span {
@@ -224,7 +226,7 @@ body {
     transition: transform 0.3s ease;
 }
 
-/* Sidebar overlay (mobile) */
+/* Sidebar overlay (mobile) - only intercepts clicks when visible */
 .sidebar-overlay {
     display: none;
     position: fixed;
@@ -234,11 +236,13 @@ body {
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
+    pointer-events: none;
 }
 
 .sidebar-overlay.visible {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
 }
 
 body.sidebar-open {
@@ -511,6 +515,8 @@ body.sidebar-open {
     align-items: center;
     justify-content: center;
     position: relative;
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
     background: transparent;
     border: none;
     color: white;
@@ -519,6 +525,7 @@ body.sidebar-open {
     border-radius: 8px;
     transition: background 0.2s ease;
     -webkit-tap-highlight-color: transparent;
+    z-index: 2;
 }
 
 .cart-toggle-btn:hover {
@@ -1431,6 +1438,30 @@ header h1 {
     background: rgba(255, 255, 255, 0.08);
 }
 
+.empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    background: #f8fafc;
+    border-radius: 16px;
+    border: 2px dashed #e2e8f0;
+}
+
+.empty-state-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #334155;
+    margin: 0 0 8px 0;
+}
+
+.empty-state-text {
+    font-size: 0.95rem;
+    color: #64748b;
+    margin: 0;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
 .orders-section {
     margin-top: 24px;
     clear: both;
@@ -1673,6 +1704,33 @@ header h1 {
     display: flex;
     gap: 10px;
     margin-top: 10px;
+}
+
+.help-modal-content {
+    max-width: 480px;
+}
+
+.help-body {
+    padding: 0 24px 24px;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.help-body p {
+    margin: 0 0 12px 0;
+}
+
+.help-body p:last-child {
+    margin-bottom: 0;
+}
+
+.help-modal-warning {
+    margin: 0 0 12px 0 !important;
+    padding: 10px 12px;
+    background: #fef3c7;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: #92400e;
 }
 
 .cancel-btn,
