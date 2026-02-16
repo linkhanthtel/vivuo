@@ -11,6 +11,11 @@
     --safe-area-left: env(safe-area-inset-left, 0px);
     --safe-area-right: env(safe-area-inset-right, 0px);
     --touch-target-min: 44px;
+    --z-overlay: 998;
+    --z-sidebar: 1000;
+    --z-cart: 1001;
+    --z-modal: 2000;
+    --z-notification: 9999;
 }
 
 html {
@@ -39,9 +44,10 @@ body {
     top: 0;
     width: 280px;
     height: 100vh;
+    height: 100dvh;
     background: linear-gradient(180deg, #1a1f35 0%, #2d3748 100%);
     color: white;
-    z-index: 1000;
+    z-index: var(--z-sidebar);
     transition: transform 0.3s ease;
     box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
     display: flex;
@@ -168,16 +174,29 @@ body {
     top: 0;
     left: 0;
     right: 0;
-    z-index: 999;
+    z-index: var(--z-sidebar);
     height: 56px;
     padding: 0 16px;
+    flex-direction: row;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     background: linear-gradient(180deg, #1a1f35 0%, #2d3748 100%);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     padding-left: calc(16px + var(--safe-area-left));
     padding-right: calc(16px + var(--safe-area-right));
-    padding-top: calc(0px + var(--safe-area-top));
+    padding-top: var(--safe-area-top);
+}
+
+.mobile-header-title {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    color: white;
+    letter-spacing: 1px;
 }
 
 .mobile-menu-btn {
@@ -205,21 +224,13 @@ body {
     transition: transform 0.3s ease;
 }
 
-.mobile-header-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin: 0;
-    color: white;
-    letter-spacing: 1px;
-}
-
 /* Sidebar overlay (mobile) */
 .sidebar-overlay {
     display: none;
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 998;
+    z-index: var(--z-overlay);
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -333,12 +344,16 @@ body.sidebar-open {
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+    max-width: 100vw;
+    overflow-x: hidden;
 }
 
 .main-content {
     flex: 1;
     margin-left: 280px;
     min-height: 0;
+    min-width: 0;
+    max-width: 100%;
     transition: margin-left 0.3s ease;
     padding: 24px;
     background: transparent;
@@ -349,6 +364,8 @@ body.sidebar-open {
 .main-content-inner {
     flex: 1;
     min-height: 0;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .main-content.sidebar-collapsed {
@@ -408,10 +425,12 @@ body.sidebar-open {
     right: 0;
     top: 0;
     width: 380px;
+    max-width: 100vw;
     height: 100vh;
+    height: 100dvh;
     background: linear-gradient(180deg, #1a1f35 0%, #2d3748 100%);
     color: white;
-    z-index: 1000;
+    z-index: var(--z-cart);
     transition: transform 0.3s ease;
     box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
     display: flex;
@@ -463,8 +482,10 @@ body.sidebar-open {
     flex: 1;
     overflow-y: auto;
     padding: 20px;
+    padding-right: calc(20px + var(--safe-area-right));
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .cart-sidebar-content::-webkit-scrollbar {
@@ -548,20 +569,25 @@ body.sidebar-open {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
     margin-bottom: 24px;
     color: white;
-}
-
-.desktop-cart-btn {
-    margin-left: auto;
+    flex-wrap: wrap;
 }
 
 .page-header h1 {
     font-size: 2.5em;
     text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
     font-weight: 700;
-    margin: 0 0 8px 0;
+    margin: 0;
     letter-spacing: -0.5px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.desktop-cart-btn {
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .page-subtitle {
@@ -593,6 +619,7 @@ header h1 {
 .products-section-wrapper {
     margin-bottom: 24px;
     position: relative;
+    min-width: 0;
 }
 
 .section {
@@ -603,16 +630,18 @@ header h1 {
     position: relative;
     z-index: 1;
     border: 1px solid rgba(255, 255, 255, 0.8);
+    min-width: 0;
 }
 
 .products-section {
-    min-height: 500px;
-    padding: 32px;
+    min-height: 400px;
+    padding: 24px;
     overflow: visible;
     background: #ffffff;
     border-radius: 20px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.8);
+    min-width: 0;
 }
 
 .cart-section {
@@ -728,8 +757,9 @@ header h1 {
     font-size: 14px;
     background: white;
     transition: all 0.2s;
-    min-width: 220px;
+    min-width: 0;
     flex: 1;
+    max-width: 100%;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -751,7 +781,8 @@ header h1 {
     background: white;
     transition: all 0.2s;
     cursor: pointer;
-    min-width: 140px;
+    min-width: 0;
+    max-width: 100%;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     font-weight: 500;
 }
@@ -762,14 +793,16 @@ header h1 {
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
-#productsContainer {
+#productsContainer,
+#productsPageContainer {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 28px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
     padding: 8px 0;
     background: transparent;
     border-radius: 0;
-    min-height: 400px;
+    min-height: 200px;
+    min-width: 0;
 }
 
 #productsContainer::-webkit-scrollbar {
@@ -792,15 +825,16 @@ header h1 {
 
 .product-card {
     background: white;
-    border-radius: 20px;
+    border-radius: 16px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     overflow: hidden;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
-    border: 2px solid #f1f5f9;
+    border: 1px solid #e2e8f0;
     position: relative;
     height: 100%;
+    min-width: 0;
 }
 
 .product-card::before {
@@ -816,8 +850,8 @@ header h1 {
 }
 
 .product-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 32px rgba(59, 130, 246, 0.25);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.2);
     border-color: #3b82f6;
 }
 
@@ -1383,13 +1417,18 @@ header h1 {
 
 .empty-cart {
     text-align: center;
-    color: #999;
+    color: #64748b;
     padding: 40px 20px;
     font-style: italic;
     font-size: 15px;
-    background: #f8f9fa;
-    border-radius: 10px;
-    border: 2px dashed #dee2e6;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    margin: 0;
+}
+
+.cart-sidebar-content .empty-cart {
+    color: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .orders-section {
@@ -1530,7 +1569,7 @@ header h1 {
 .modal {
     display: none;
     position: fixed;
-    z-index: 1000;
+    z-index: var(--z-modal);
     left: 0;
     top: 0;
     width: 100%;
@@ -1540,6 +1579,8 @@ header h1 {
     align-items: center;
     justify-content: center;
     animation: fadeIn 0.3s;
+    padding: 16px;
+    box-sizing: border-box;
 }
 
 @keyframes fadeIn {
@@ -1552,11 +1593,12 @@ header h1 {
     border-radius: 16px;
     padding: 0;
     max-width: 500px;
-    width: 90%;
-    max-height: 90vh;
+    width: 100%;
+    max-height: calc(90vh - 32px);
     overflow-y: auto;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     animation: slideUp 0.3s;
+    -webkit-overflow-scrolling: touch;
 }
 
 @keyframes slideUp {
@@ -2081,11 +2123,13 @@ header h1 {
     align-items: center;
     margin-bottom: 16px;
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .section-title-minimal {
     font-size: 0.95rem;
     font-weight: 600;
+    min-width: 0;
     color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -2412,12 +2456,14 @@ header h1 {
 /* Notification System */
 .notification {
     position: fixed;
-    top: 20px;
-    right: 20px;
+    top: calc(20px + var(--safe-area-top));
+    right: calc(20px + var(--safe-area-right));
+    left: auto;
     padding: 16px 24px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    z-index: 10000;
+    z-index: var(--z-notification);
+    max-width: min(400px, calc(100vw - 40px - var(--safe-area-left) - var(--safe-area-right)));
     font-weight: 600;
     font-size: 14px;
     max-width: 400px;
