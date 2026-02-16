@@ -4,7 +4,7 @@ from fastapi.responses import HTMLResponse
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session, relationship
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import List, Optional
 from datetime import datetime
 import os
@@ -113,6 +113,27 @@ class ProductCreate(BaseModel):
     category: Optional[str] = None
     image_url: Optional[str] = None
 
+    @field_validator("name")
+    @classmethod
+    def name_not_empty(cls, v: str) -> str:
+        if not (v and v.strip()):
+            raise ValueError("Name is required")
+        return v.strip()
+
+    @field_validator("price")
+    @classmethod
+    def price_non_negative(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("Price must be 0 or greater")
+        return round(v, 2)
+
+    @field_validator("stock")
+    @classmethod
+    def stock_non_negative(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("Stock cannot be negative")
+        return v
+
 class ProductResponse(BaseModel):
     id: int
     name: str
@@ -129,6 +150,13 @@ class OrderItemCreate(BaseModel):
     product_id: int
     quantity: int
 
+    @field_validator("quantity")
+    @classmethod
+    def quantity_positive(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("Quantity must be at least 1")
+        return v
+
 class OrderCreate(BaseModel):
     items: List[OrderItemCreate]
     tax_rate: Optional[float] = 0
@@ -136,6 +164,27 @@ class OrderCreate(BaseModel):
     discount_value: Optional[float] = None
     payment_method: Optional[str] = "cash"  # cash | card | mobile | other
     amount_tendered: Optional[float] = None  # for cash: amount given by customer
+
+    @field_validator("tax_rate")
+    @classmethod
+    def tax_rate_bounds(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and (v < 0 or v > 100):
+            raise ValueError("Tax rate must be between 0 and 100")
+        return v
+
+    @field_validator("discount_value")
+    @classmethod
+    def discount_non_negative(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and v < 0:
+            raise ValueError("Discount value cannot be negative")
+        return v
+
+    @field_validator("amount_tendered")
+    @classmethod
+    def amount_tendered_non_negative(cls, v: Optional[float]) -> Optional[float]:
+        if v is not None and v < 0:
+            raise ValueError("Amount tendered cannot be negative")
+        return v
 
 class OrderItemResponse(BaseModel):
     id: int
