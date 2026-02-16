@@ -254,7 +254,7 @@ def get_products(db: Session = Depends(get_db)):
 
 @app.post("/api/products", response_model=ProductResponse)
 def create_product(product: ProductCreate, db: Session = Depends(get_db)):
-    db_product = Product(**product.dict())
+    db_product = Product(**product.model_dump())
     db.add(db_product)
     db.commit()
     db.refresh(db_product)
@@ -273,7 +273,7 @@ def update_product(product_id: int, product: ProductCreate, db: Session = Depend
     if not db_product:
         raise HTTPException(status_code=404, detail="Product not found")
     
-    for key, value in product.dict().items():
+    for key, value in product.model_dump().items():
         setattr(db_product, key, value)
     
     db.commit()
