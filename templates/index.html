@@ -53,6 +53,14 @@
                     <span>Management</span>
                 </a>
             </li>
+            <li>
+                <a href="#" class="nav-link" id="helpLink" aria-label="Open help">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 7.5h6M7 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>Help</span>
+                </a>
+            </li>
         </ul>
         <footer class="app-footer">
             <div class="app-footer-line">v1.1.1</div>
@@ -337,6 +345,26 @@
         </div>
     </div>
 
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal" style="display: none;">
+        <div class="modal-content help-modal-content">
+            <div class="modal-header">
+                <h2>How to use</h2>
+                <span class="close-modal" onclick="closeHelpModal()" aria-label="Close">&times;</span>
+            </div>
+            <div class="help-body">
+                <p><strong>Make a sale:</strong> On Home, add items to the cart, then open the cart (cart icon), set payment and optional tax/discount, and click Checkout. Print the receipt if needed.</p>
+                <p><strong>Refund:</strong> Go to Orders, find the order, click Refund. Confirm to process the refund.</p>
+                <p><strong>Void order:</strong> Go to Orders, click Void on the order, enter a reason, and confirm. This cannot be undone.</p>
+                <p><strong>Add products:</strong> Go to Management, fill in Name, Price, Stock (and optional category/image), then click Add.</p>
+                <p><strong>Need support?</strong> Contact us via the WhatsApp number in the menu footer.</p>
+            </div>
+            <div class="modal-actions" style="margin-top: 16px;">
+                <button type="button" onclick="closeHelpModal()" class="save-btn">Got it</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Refund Modal -->
     <div id="refundModal" class="modal" style="display: none;">
         <div class="modal-content">
@@ -346,6 +374,7 @@
             </div>
             <form id="refundForm">
                 <input type="hidden" id="refundOrderId">
+                <p class="help-modal-warning">This will refund the full order and put the items back in stock.</p>
                 <textarea id="refundReason" placeholder="Reason (optional)" rows="2"></textarea>
                 <div class="modal-actions">
                     <button type="button" onclick="closeRefundModal()" class="cancel-btn">Cancel</button>
@@ -364,6 +393,7 @@
             </div>
             <form id="voidForm">
                 <input type="hidden" id="voidOrderId">
+                <p class="help-modal-warning">This will cancel the order and restore stock. This cannot be undone.</p>
                 <input type="text" id="voidReason" placeholder="Reason (required)" required>
                 <div class="modal-actions">
                     <button type="button" onclick="closeVoidModal()" class="cancel-btn">Cancel</button>
