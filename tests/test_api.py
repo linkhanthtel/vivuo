@@ -89,6 +89,30 @@ def test_delete_product_404(client: TestClient):
     assert response.status_code == 404
 
 
+def test_create_product_validation_negative_price(client: TestClient):
+    response = client.post(
+        "/api/products",
+        json={"name": "Bad", "price": -1.0, "stock": 0},
+    )
+    assert response.status_code == 422
+
+
+def test_create_product_validation_negative_stock(client: TestClient):
+    response = client.post(
+        "/api/products",
+        json={"name": "Bad", "price": 1.0, "stock": -1},
+    )
+    assert response.status_code == 422
+
+
+def test_create_product_validation_empty_name(client: TestClient):
+    response = client.post(
+        "/api/products",
+        json={"name": "   ", "price": 1.0, "stock": 0},
+    )
+    assert response.status_code == 422
+
+
 # ---- Orders ----
 def test_create_order_success(client: TestClient):
     p = client.post("/api/products", json={"name": "Bread", "price": 2.50, "stock": 10})
@@ -136,6 +160,16 @@ def test_create_order_product_not_found(client: TestClient):
         json={"items": [{"product_id": 99999, "quantity": 1}]},
     )
     assert response.status_code == 404
+
+
+def test_create_order_validation_zero_quantity(client: TestClient):
+    p = client.post("/api/products", json={"name": "X", "price": 1.0, "stock": 5})
+    assert p.status_code == 200
+    response = client.post(
+        "/api/orders",
+        json={"items": [{"product_id": p.json()["id"], "quantity": 0}]},
+    )
+    assert response.status_code == 422
 
 
 def test_create_order_with_discount_percent(client: TestClient):
