@@ -83,6 +83,12 @@ body {
     border: none;
     cursor: pointer;
     padding: 8px;
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .sidebar-toggle span {
@@ -216,6 +222,9 @@ body {
     -webkit-tap-highlight-color: transparent;
     position: relative;
     z-index: 2;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    user-select: none;
 }
 
 .mobile-menu-btn span {
@@ -2221,6 +2230,7 @@ header h1 {
     
     .mobile-header {
         display: flex;
+        z-index: 10002;
     }
     
     .sidebar-overlay {
@@ -2296,6 +2306,7 @@ header h1 {
     
     .mobile-header {
         display: flex;
+        z-index: 10002;
     }
     
     .sidebar-overlay {

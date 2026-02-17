@@ -43,17 +43,21 @@ window.navigateToPage = navigateToPage;
 function openSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     if (sidebar) sidebar.classList.add('collapsed');
     if (overlay) overlay.classList.add('visible');
     document.body.classList.add('sidebar-open');
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-label', 'Close menu');
 }
 
 function closeSidebar() {
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     if (sidebar) sidebar.classList.remove('collapsed');
     if (overlay) overlay.classList.remove('visible');
     document.body.classList.remove('sidebar-open');
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-label', 'Open menu');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -85,12 +89,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Mobile header menu button - use capture so we run before other handlers
+    // Mobile header menu button - toggle sidebar (open/close) so it works as a switch on small screens
     if (mobileMenuBtn) {
         mobileMenuBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            openSidebar();
+            if (sidebar && sidebar.classList.contains('collapsed')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
         }, true);
     }
 
@@ -147,6 +155,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 sidebarOverlay.classList.remove('visible');
             }
             document.body.classList.remove('sidebar-open');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-label', 'Open menu');
         }
     });
     
