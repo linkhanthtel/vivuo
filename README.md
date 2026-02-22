@@ -50,7 +50,7 @@ A simple Point of Sale (POS) web app for small businesses. Staff can log in, add
 
 - Use **Help** in the menu for a short “How to use” guide inside the app.
 - A printable guide is in **docs/USER_GUIDE.md** (your manager can share or print it).
-- Support contact (e.g. WhatsApp) is shown in the app footer.
+- A **Support** link in the app footer opens your email client to request assistance.
 
 ---
 
