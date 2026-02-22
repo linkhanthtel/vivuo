@@ -60,7 +60,7 @@ A short guide for staff with no technical background.
 ## 6. Need help?
 
 - Use the **Help** link in the menu for this guide inside the app.
-- For technical or account issues, contact support (e.g. via the WhatsApp number shown in the app footer).
+- For technical or account issues, use the **Support** link at the bottom of the menu to email for assistance.
 
 ---
 
