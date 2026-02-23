@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Git
+.git/
+.gitignore
+
+# Database (generated at runtime)
+*.db
+*.sqlite
+*.sqlite3
+
+# Tests and docs (not needed in production image)
+tests/
+docs/
+.pytest_cache/
+__pycache__/
+*.pyc
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Uploaded files (ephemeral locally; use volume in production)
+static/uploads/*
+!static/uploads/.gitkeep
