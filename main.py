@@ -11,8 +11,9 @@ import os
 import uuid
 import shutil
 
-# Database setup
-SQLALCHEMY_DATABASE_URL = "sqlite:///./pos.db"
+# Database setup (use DATABASE_PATH env for Fly.io volume; defaults to ./pos.db locally)
+_db_path = os.environ.get("DATABASE_PATH", "./pos.db")
+SQLALCHEMY_DATABASE_URL = f"sqlite:////{_db_path}" if os.path.isabs(_db_path) else f"sqlite:///./{_db_path}"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
@@ -230,8 +231,8 @@ class VoidRequest(BaseModel):
 # FastAPI app
 app = FastAPI(title="POS System")
 
-# Ensure uploads directory exists (for product images)
-UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "static", "uploads")
+# Ensure uploads directory exists (for product images; UPLOAD_DIR env for Fly.io volume)
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR", os.path.join(os.path.dirname(__file__), "static", "uploads"))
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # Allowed image types for upload
@@ -239,7 +240,10 @@ ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 MAX_UPLOAD_SIZE_MB = 5
 
 
-# Mount static files (serves /static/uploads/... for uploaded images)
+# Mount static files (uploads may be on volume; mount /static/uploads first if separate)
+_default_uploads = os.path.join(os.path.dirname(__file__), "static", "uploads")
+if UPLOAD_DIR != _default_uploads:
+    app.mount("/static/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Dependency to get DB session
@@ -566,4 +570,5 @@ def void_order(order_id: int, body: VoidRequest, db: Session = Depends(get_db)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
