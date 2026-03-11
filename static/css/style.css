@@ -180,7 +180,7 @@ body {
     top: 0;
     left: 0;
     right: 0;
-    z-index: 1002;
+    z-index: 10000;
     height: 56px;
     padding: 0 16px;
     flex-direction: row;
@@ -252,6 +252,7 @@ body {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+    z-index: 10001;
 }
 
 body.sidebar-open {
@@ -439,6 +440,7 @@ body.sidebar-open {
 
 .cart-sidebar.collapsed {
     transform: translateX(0);
+    z-index: 10003;
 }
 
 .cart-sidebar-header {
@@ -466,6 +468,12 @@ body.sidebar-open {
     border: none;
     cursor: pointer;
     padding: 8px;
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .cart-sidebar-toggle span {
@@ -2207,6 +2215,7 @@ header h1 {
     
     .sidebar.collapsed {
         transform: translateX(0);
+        z-index: 10002;
     }
     
     .sidebar-toggle {
@@ -2215,7 +2224,7 @@ header h1 {
     
     .mobile-header {
         display: flex;
-        z-index: 10002;
+        z-index: 10000;
     }
     
     .sidebar-overlay {
@@ -2283,6 +2292,7 @@ header h1 {
     
     .sidebar.collapsed {
         transform: translateX(0);
+        z-index: 10002;
     }
     
     .sidebar-toggle {
@@ -2291,7 +2301,7 @@ header h1 {
     
     .mobile-header {
         display: flex;
-        z-index: 10002;
+        z-index: 10000;
     }
     
     .sidebar-overlay {
