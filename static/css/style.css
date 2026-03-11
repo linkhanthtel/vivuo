@@ -428,15 +428,16 @@ body.sidebar-open {
     max-width: 100vw;
     height: 100vh;
     height: 100dvh;
-    background: linear-gradient(180deg, #2c2419 0%, #3d3229 100%);
-    color: #f5efe7;
+    background: #faf7f2;
+    color: #3d3229;
     z-index: var(--z-cart);
     transition: transform 0.3s ease;
-    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+    box-shadow: -6px 0 24px rgba(44, 36, 25, 0.15);
     display: flex;
     flex-direction: column;
     overflow-y: auto;
     transform: translateX(100%);
+    border-left: 1px solid #e8e0d6;
 }
 
 .cart-sidebar.collapsed {
@@ -446,11 +447,11 @@ body.sidebar-open {
 
 .cart-sidebar-header {
     padding: 24px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid #e8e0d6;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0, 0, 0, 0.2);
+    background: white;
     flex-shrink: 0;
 }
 
@@ -458,7 +459,7 @@ body.sidebar-open {
     font-size: 1.5em;
     font-weight: 700;
     margin: 0;
-    color: white;
+    color: #3d3229;
 }
 
 .cart-sidebar-toggle {
@@ -475,12 +476,18 @@ body.sidebar-open {
     justify-content: center;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.cart-sidebar-toggle:hover {
+    background: rgba(232, 119, 14, 0.08);
 }
 
 .cart-sidebar-toggle span {
     width: 24px;
     height: 3px;
-    background: white;
+    background: #3d3229;
     border-radius: 2px;
     transition: all 0.3s;
 }
@@ -500,16 +507,17 @@ body.sidebar-open {
 }
 
 .cart-sidebar-content::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.2);
+    background: #f0ebe3;
+    border-radius: 3px;
 }
 
 .cart-sidebar-content::-webkit-scrollbar-thumb {
-    background: rgba(232, 119, 14, 0.5);
+    background: rgba(232, 119, 14, 0.4);
     border-radius: 3px;
 }
 
 .cart-sidebar-content::-webkit-scrollbar-thumb:hover {
-    background: rgba(232, 119, 14, 0.7);
+    background: rgba(232, 119, 14, 0.6);
 }
 
 /* Cart Toggle Button */
@@ -522,24 +530,48 @@ body.sidebar-open {
     min-height: var(--touch-target-min);
     background: transparent;
     border: none;
-    color: white;
     cursor: pointer;
     padding: 8px;
-    border-radius: 8px;
-    transition: background 0.2s ease;
+    border-radius: 10px;
+    transition: all 0.2s ease;
     -webkit-tap-highlight-color: transparent;
     z-index: 2;
 }
 
-.cart-toggle-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
+/* Mobile header cart button (white icon on dark header) */
+.mobile-header .cart-toggle-btn {
+    color: #f5efe7;
 }
 
+.mobile-header .cart-toggle-btn:hover {
+    background: rgba(245, 239, 231, 0.12);
+}
+
+/* Desktop cart button (dark icon on light page background) */
+.desktop-cart-btn {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: #3d3229;
+    background: rgba(232, 119, 14, 0.08);
+    border: 1.5px solid rgba(232, 119, 14, 0.2);
+}
+
+.desktop-cart-btn:hover {
+    background: rgba(232, 119, 14, 0.15);
+    border-color: rgba(232, 119, 14, 0.35);
+    box-shadow: 0 2px 8px rgba(232, 119, 14, 0.12);
+}
+
+.desktop-cart-btn svg {
+    stroke: #e8770e;
+}
+
+/* Cart badge (shared) */
 .cart-badge,
 .cart-badge-desktop {
     position: absolute;
-    top: 2px;
-    right: 2px;
+    top: 0;
+    right: 0;
     background: #e8770e;
     color: white;
     border-radius: 10px;
@@ -550,8 +582,18 @@ body.sidebar-open {
     justify-content: center;
     font-size: 0.7rem;
     font-weight: 700;
-    padding: 0 4px;
+    padding: 0 5px;
+    box-shadow: 0 2px 6px rgba(232, 119, 14, 0.4);
+}
+
+/* Mobile badge gets a dark border to match header */
+.cart-badge {
     border: 2px solid #2c2419;
+}
+
+/* Desktop badge gets a light border to match page background */
+.cart-badge-desktop {
+    border: 2px solid #faf7f2;
 }
 
 /* Page Structure */
@@ -592,11 +634,6 @@ body.sidebar-open {
     letter-spacing: -0.5px;
     min-width: 0;
     flex: 1 1 auto;
-}
-
-.desktop-cart-btn {
-    flex-shrink: 0;
-    margin-left: auto;
 }
 
 .page-subtitle {
@@ -1435,8 +1472,8 @@ header h1 {
 }
 
 .cart-sidebar-content .empty-cart {
-    color: rgba(255, 255, 255, 0.75);
-    background: rgba(255, 255, 255, 0.08);
+    color: #78685a;
+    background: rgba(232, 119, 14, 0.04);
 }
 
 .empty-state {
