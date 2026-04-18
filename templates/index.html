@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#3b82f6">
-    <title>POS System</title>
+    <meta name="theme-color" content="#d4650a">
+    <meta name="description" content="Point of sale demonstration — explore the workflow with sample data.">
+    <title>Vivuo POS · Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
@@ -13,7 +17,13 @@
     <!-- Side Navigation Bar -->
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <h2 class="sidebar-logo">POS</h2>
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-row">
+                    <h2 class="sidebar-logo">POS</h2>
+                    <span class="sidebar-demo-pill" title="Demonstration build">Demo</span>
+                </div>
+                <p class="sidebar-brand-sub">Sample workspace</p>
+            </div>
             <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
                 <span></span>
                 <span></span>
@@ -76,7 +86,10 @@
             <span></span>
             <span></span>
         </button>
-        <h1 class="mobile-header-title">POS</h1>
+        <div class="mobile-header-center">
+            <span class="mobile-demo-pill">Demo</span>
+            <h1 class="mobile-header-title">POS</h1>
+        </div>
         <button type="button" class="cart-toggle-btn" id="mobileCartBtn" aria-label="Open cart">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -91,7 +104,7 @@
     <!-- Cart Sidebar (Right Side) -->
     <nav class="cart-sidebar" id="cartSidebar">
         <div class="cart-sidebar-header">
-            <h2 class="cart-sidebar-title">Cart</h2>
+            <h2 class="cart-sidebar-title">Cart <span class="cart-sidebar-demo-label">Demo</span></h2>
             <button class="cart-sidebar-toggle" id="cartSidebarToggle" aria-label="Close cart">
                 <span></span>
                 <span></span>
@@ -152,10 +165,18 @@
     <!-- Main Content Area -->
     <div class="main-content" id="mainContent">
         <div class="main-content-inner">
+        <div class="demo-strip" role="status">
+            <span class="demo-strip-dot" aria-hidden="true"></span>
+            <span class="demo-strip-text">Demonstration environment — sample data only; not connected to live sales.</span>
+        </div>
         <!-- Home Page (POS for Cashiers) -->
         <div class="page" id="page-home" data-page="home">
             <header class="page-header">
-                <h1>Point of Sale</h1>
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Retail</p>
+                    <h1>Point of Sale</h1>
+                    <p class="page-lead">Browse inventory, build a cart, and check out — all using demo data.</p>
+                </div>
                 <button type="button" class="cart-toggle-btn desktop-cart-btn" id="desktopCartBtn" aria-label="Open cart">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
@@ -195,7 +216,11 @@
 
         <div class="page" id="page-products" data-page="products">
             <header class="page-header">
-                <h1>Products</h1>
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Catalog</p>
+                    <h1>Products</h1>
+                    <p class="page-lead">Search and filter the demo product list.</p>
+                </div>
             </header>
             <div class="section products-section">
                 <div class="products-top-bar">
@@ -218,7 +243,11 @@
 
         <div class="page" id="page-orders" data-page="orders">
             <header class="page-header">
-                <h1>Orders</h1>
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">History</p>
+                    <h1>Orders</h1>
+                    <p class="page-lead">Review demo transactions and actions.</p>
+                </div>
             </header>
             <div class="section orders-section-full">
                 <div class="section-head-minimal">
@@ -231,7 +260,11 @@
 
         <div class="page" id="page-management" data-page="management">
             <header class="page-header">
-                <h1>Management</h1>
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Admin</p>
+                    <h1>Management</h1>
+                    <p class="page-lead">Add or edit demo products — changes persist only in this demo session.</p>
+                </div>
             </header>
             <div class="management-layout">
                 <div class="section management-form-section">
