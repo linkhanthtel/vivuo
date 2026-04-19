@@ -11,8 +11,11 @@ import os
 import uuid
 import shutil
 
-# Database setup (use DATABASE_PATH env for Fly.io volume; defaults to ./pos.db locally)
-_db_path = os.environ.get("DATABASE_PATH", "./pos.db")
+# Resolve paths from this file so static/CSS and templates work regardless of cwd (e.g. `python main.py` from another folder)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Database setup (use DATABASE_PATH env for Fly.io volume; default DB next to main.py locally)
+_db_path = os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "pos.db"))
 SQLALCHEMY_DATABASE_URL = f"sqlite:////{_db_path}" if os.path.isabs(_db_path) else f"sqlite:///./{_db_path}"
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -232,19 +235,20 @@ class VoidRequest(BaseModel):
 app = FastAPI(title="POS System")
 
 # Ensure uploads directory exists (for product images; UPLOAD_DIR env for Fly.io volume)
-UPLOAD_DIR = os.environ.get("UPLOAD_DIR", os.path.join(os.path.dirname(__file__), "static", "uploads"))
+_default_uploads = os.path.join(BASE_DIR, "static", "uploads")
+UPLOAD_DIR = os.environ.get("UPLOAD_DIR", _default_uploads)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # Allowed image types for upload
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 MAX_UPLOAD_SIZE_MB = 5
 
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 # Mount static files (uploads may be on volume; mount /static/uploads first if separate)
-_default_uploads = os.path.join(os.path.dirname(__file__), "static", "uploads")
 if UPLOAD_DIR != _default_uploads:
     app.mount("/static/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 # Dependency to get DB session
 def get_db():
@@ -296,7 +300,8 @@ async def upload_image(file: UploadFile = File(...)):
 # API Routes
 @app.get("/", response_class=HTMLResponse)
 async def read_root():
-    with open("templates/index.html", "r") as f:
+    index_path = os.path.join(BASE_DIR, "templates", "index.html")
+    with open(index_path, "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
 
