@@ -285,6 +285,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (refundForm) refundForm.addEventListener('submit', handleRefundSubmit);
     const voidForm = document.getElementById('voidForm');
     if (voidForm) voidForm.addEventListener('submit', handleVoidSubmit);
+
+    initPlansPage();
     
     // Page load handler
     window.onPageLoad = (pageName) => {
@@ -303,6 +305,47 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 });
+
+/** Plans page: billing toggle + demo CTA toasts */
+function initPlansPage() {
+    const page = document.getElementById('page-plans');
+    const toggle = document.getElementById('plansBillingToggle');
+    if (!page || !toggle) return;
+
+    const monthlyBtns = toggle.querySelectorAll('.plans-billing-btn');
+    const priceBlocks = page.querySelectorAll('.plan-price-block');
+    const starterNote = document.getElementById('planStarterNote');
+    const proNote = document.getElementById('planProNote');
+
+    function applyPeriod(period) {
+        monthlyBtns.forEach((btn) => {
+            const on = btn.dataset.period === period;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        priceBlocks.forEach((block) => {
+            if (block.dataset.enterprise === 'true') return;
+            const num = block.querySelector('.plan-price-number');
+            if (!num) return;
+            const val = period === 'monthly' ? block.dataset.monthly : block.dataset.annual;
+            num.textContent = val;
+        });
+        if (starterNote) starterNote.hidden = period !== 'annual';
+        if (proNote) proNote.hidden = period !== 'annual';
+    }
+
+    toggle.addEventListener('click', (e) => {
+        const btn = e.target.closest('.plans-billing-btn');
+        if (!btn) return;
+        applyPeriod(btn.dataset.period);
+    });
+
+    page.querySelectorAll('.plan-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            showNotification('This is a demo environment — use Support in the menu for real inquiries.', 'info');
+        });
+    });
+}
 
 // Product Management
 async function loadProducts() {
