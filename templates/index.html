@@ -64,6 +64,14 @@
                 </a>
             </li>
             <li>
+                <a href="#" class="nav-link" data-page="plans">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M3.75 6.25L10 2.5L16.25 6.25M3.75 6.25V13.75L10 17.5L16.25 13.75V6.25M10 2.5V17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Plans</span>
+                </a>
+            </li>
+            <li>
                 <a href="#" class="nav-link" id="helpLink" aria-label="Open help">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 7.5h6M7 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -306,6 +314,168 @@
                     <div id="productsManagementContainer"></div>
                 </div>
             </div>
+        </div>
+
+        <!-- Plans & pricing (demo showcase) -->
+        <div class="page" id="page-plans" data-page="plans">
+            <header class="page-header plans-page-header">
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Vivuo for business</p>
+                    <h1>Plans built to scale with you</h1>
+                    <p class="page-lead">Transparent tiers for retailers evaluating a modern POS. Figures below are illustrative for this demo.</p>
+                </div>
+            </header>
+
+            <div class="plans-toolbar">
+                <div class="plans-billing-toggle" id="plansBillingToggle" role="group" aria-label="Billing period">
+                    <button type="button" class="plans-billing-btn active" data-period="monthly" aria-pressed="true">Monthly</button>
+                    <button type="button" class="plans-billing-btn" data-period="annual" aria-pressed="false">Annual <span class="plans-save-pill">Save ~20%</span></button>
+                </div>
+            </div>
+
+            <div class="plans-grid">
+                <article class="plan-card">
+                    <div class="plan-card-head">
+                        <h2 class="plan-name">Starter</h2>
+                        <p class="plan-tagline">Single location, essentials only</p>
+                    </div>
+                    <div class="plan-price-block" data-monthly="29" data-annual="23">
+                        <div class="plan-price-row">
+                            <span class="plan-currency">$</span>
+                            <span class="plan-price-number">29</span>
+                            <span class="plan-interval">/mo</span>
+                        </div>
+                        <p class="plan-billed-note" id="planStarterNote" hidden>Per month when billed annually</p>
+                    </div>
+                    <ul class="plan-features" aria-label="Starter includes">
+                        <li>1 register &amp; 2 staff devices</li>
+                        <li>Catalog &amp; inventory basics</li>
+                        <li>Standard reports &amp; exports</li>
+                        <li>Email support (business hours)</li>
+                    </ul>
+                    <div class="plan-cta">
+                        <button type="button" class="plan-btn plan-btn-secondary">Book a walkthrough</button>
+                    </div>
+                </article>
+
+                <article class="plan-card plan-card--featured">
+                    <div class="plan-ribbon">Most popular</div>
+                    <div class="plan-card-head">
+                        <h2 class="plan-name">Professional</h2>
+                        <p class="plan-tagline">Multi-site teams &amp; deeper insight</p>
+                    </div>
+                    <div class="plan-price-block" data-monthly="79" data-annual="63">
+                        <div class="plan-price-row">
+                            <span class="plan-currency">$</span>
+                            <span class="plan-price-number">79</span>
+                            <span class="plan-interval">/mo</span>
+                        </div>
+                        <p class="plan-billed-note" id="planProNote" hidden>Per month when billed annually</p>
+                    </div>
+                    <ul class="plan-features" aria-label="Professional includes">
+                        <li>Up to 5 locations &amp; role-based access</li>
+                        <li>Advanced inventory &amp; purchase orders</li>
+                        <li>CRM handoff &amp; loyalty hooks</li>
+                        <li>Priority chat &amp; phone support</li>
+                    </ul>
+                    <div class="plan-cta">
+                        <button type="button" class="plan-btn plan-btn-primary">Talk to sales</button>
+                    </div>
+                </article>
+
+                <article class="plan-card plan-card--enterprise">
+                    <div class="plan-card-head">
+                        <h2 class="plan-name">Enterprise</h2>
+                        <p class="plan-tagline">Compliance, integrations &amp; dedicated success</p>
+                    </div>
+                    <div class="plan-price-block plan-price-block--custom" data-enterprise="true">
+                        <div class="plan-price-row plan-price-row--custom">
+                            <span class="plan-custom-label">Custom</span>
+                        </div>
+                        <p class="plan-custom-hint">Volume pricing &amp; SLAs</p>
+                    </div>
+                    <ul class="plan-features" aria-label="Enterprise includes">
+                        <li>SSO, audit trails &amp; regional data residency</li>
+                        <li>Open API &amp; ERP connectors</li>
+                        <li>White-glove onboarding &amp; training</li>
+                        <li>Named Customer Success &amp; uptime SLA</li>
+                    </ul>
+                    <div class="plan-cta">
+                        <button type="button" class="plan-btn plan-btn-secondary">Request proposal</button>
+                    </div>
+                </article>
+            </div>
+
+            <section class="plans-compare" aria-labelledby="plans-compare-heading">
+                <h2 id="plans-compare-heading" class="plans-compare-title">Capability snapshot</h2>
+                <div class="plans-compare-table-wrap">
+                    <table class="plans-compare-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Capability</th>
+                                <th scope="col">Starter</th>
+                                <th scope="col">Professional</th>
+                                <th scope="col">Enterprise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Registers &amp; devices</th>
+                                <td>1 + 2</td>
+                                <td>Multi-location</td>
+                                <td>Unlimited*</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Reporting depth</th>
+                                <td>Standard</td>
+                                <td>Advanced + scheduled</td>
+                                <td>Custom + BI export</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Integrations</th>
+                                <td>Core</td>
+                                <td>Extended marketplace</td>
+                                <td>Custom &amp; API-first</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Support</th>
+                                <td>Email</td>
+                                <td>Priority</td>
+                                <td>Dedicated</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="plans-compare-footnote">* Subject to fair use. Demo copy only.</p>
+            </section>
+
+            <section class="plans-trust" aria-label="Why teams choose Vivuo">
+                <div class="plans-trust-grid">
+                    <div class="plans-trust-item">
+                        <span class="plans-trust-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3 class="plans-trust-title">Security-first</h3>
+                        <p class="plans-trust-text">Encryption in transit and at rest, role-based access, and activity visibility for managers.</p>
+                    </div>
+                    <div class="plans-trust-item">
+                        <span class="plans-trust-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3 class="plans-trust-title">Fast rollout</h3>
+                        <p class="plans-trust-text">Import catalogs, train staff in hours, and iterate without disrupting the sales floor.</p>
+                    </div>
+                    <div class="plans-trust-item">
+                        <span class="plans-trust-icon" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <h3 class="plans-trust-title">Human support</h3>
+                        <p class="plans-trust-text">Real people for onboarding and escalations—scaled to match your plan tier.</p>
+                    </div>
+                </div>
+            </section>
+
+            <p class="plans-demo-disclaimer">Pricing shown is for demonstration purposes in this sandbox and does not constitute an offer or contract.</p>
         </div>
 
         </div>
