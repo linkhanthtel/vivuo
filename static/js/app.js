@@ -340,7 +340,7 @@ function initPlansPage() {
         applyPeriod(btn.dataset.period);
     });
 
-    page.querySelectorAll('.plan-btn').forEach((btn) => {
+    page.querySelectorAll('button.plan-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             showNotification('This is a demo environment — use Support in the menu for real inquiries.', 'info');
         });
