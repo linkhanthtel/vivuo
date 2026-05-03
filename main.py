@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, File, UploadFile
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
+from starlette.requests import Request
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, ForeignKey, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session, relationship
@@ -233,6 +234,16 @@ class VoidRequest(BaseModel):
 
 # FastAPI app
 app = FastAPI(title="POS System")
+
+
+@app.middleware("http")
+async def cache_control_for_ui_assets(request: Request, call_next):
+    """Avoid stale UI after deploy: browsers otherwise heuristic-cache CSS/JS and sometimes '/'."""
+    response = await call_next(request)
+    path = request.url.path
+    if path == "/" or path.endswith((".css", ".js")):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return response
 
 # Ensure uploads directory exists (for product images; UPLOAD_DIR env for Fly.io volume)
 _default_uploads = os.path.join(BASE_DIR, "static", "uploads")
