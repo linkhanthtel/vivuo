@@ -1906,21 +1906,195 @@ header h1 {
 }
 
 .help-modal-content {
-    max-width: 480px;
+    max-width: min(640px, 100%);
+    width: 100%;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-lg);
+    box-shadow: 8px 8px 0 rgba(28, 25, 23, 0.08);
+    background: var(--color-surface);
+    overflow: hidden;
+}
+
+.help-modal-content .modal-header.help-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 18px;
+    background: var(--color-surface-muted);
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-border);
+    border-radius: 0;
+}
+
+.help-modal-header-text {
+    min-width: 0;
+}
+
+.help-modal-eyebrow {
+    margin: 0 0 6px 0;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-deep);
+}
+
+.help-modal-content .help-modal-header h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--color-ink);
+}
+
+.help-modal-content .help-modal-close {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-ink);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    transition: background 0.2s;
+}
+
+.help-modal-content .help-modal-close:hover {
+    background: var(--color-border);
+    transform: none;
 }
 
 .help-body {
-    padding: 0 24px 24px;
-    color: #1c1917;
-    line-height: 1.6;
+    padding: 20px 22px 20px;
+    color: var(--color-ink);
+    line-height: 1.55;
+    max-height: min(60vh, 520px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
-.help-body p {
-    margin: 0 0 12px 0;
+.help-intro {
+    margin: 0 0 20px 0;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.9375rem;
+    color: var(--color-ink-muted);
 }
 
-.help-body p:last-child {
+.help-section {
+    margin: 0 0 20px 0;
+}
+
+.help-section:last-of-type {
+    margin-bottom: 16px;
+}
+
+.help-section-title {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    margin: 0 0 10px 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--color-accent);
+}
+
+.help-list {
+    margin: 0;
+    padding: 0 0 0 1.15rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+}
+
+.help-list li {
+    margin: 0 0 8px 0;
+}
+
+.help-list li:last-child {
     margin-bottom: 0;
+}
+
+.help-p {
+    margin: 0 0 10px 0;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+}
+
+.help-p:last-child {
+    margin-bottom: 0;
+}
+
+.help-inline-link {
+    color: var(--color-accent-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.help-inline-link:hover {
+    color: var(--color-ink);
+}
+
+.help-callout {
+    margin-top: 4px;
+    padding: 14px 16px;
+    background: var(--color-surface-muted);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.help-callout-title {
+    margin: 0 0 8px 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+}
+
+.help-callout-text {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+}
+
+.help-modal-footer {
+    padding: 14px 22px 18px;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface-muted);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.help-modal-footer .help-modal-done {
+    flex: 0 0 auto;
+    min-width: 120px;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+}
+
+.help-callout .help-callout-title,
+.help-callout .help-callout-text {
+    margin-bottom: 0;
+}
+
+.help-callout .help-callout-title {
+    margin-bottom: 8px;
 }
 
 .help-modal-warning {
@@ -2634,6 +2808,18 @@ header h1 {
     
     .refresh-btn {
         width: 100%;
+    }
+
+    .help-modal-content {
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .help-body {
+        max-height: none;
+        flex: 1;
+        min-height: 0;
     }
 }
 
