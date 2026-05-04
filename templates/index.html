@@ -536,21 +536,67 @@
     </div>
 
     <!-- Help Modal -->
-    <div id="helpModal" class="modal" style="display: none;">
+    <div id="helpModal" class="modal modal--help" style="display: none;">
         <div class="modal-content help-modal-content">
-            <div class="modal-header">
-                <h2>How to use</h2>
-                <span class="close-modal" onclick="closeHelpModal()" aria-label="Close">&times;</span>
+            <div class="modal-header help-modal-header">
+                <div class="help-modal-header-text">
+                    <p class="help-modal-eyebrow">Guide</p>
+                    <h2 id="helpModalTitle">Help &amp; how it works</h2>
+                </div>
+                <button type="button" class="close-modal help-modal-close" onclick="closeHelpModal()" aria-label="Close help">&times;</button>
             </div>
-            <div class="help-body">
-                <p><strong>Make a sale:</strong> On Home, add items to the cart, then open the cart (cart icon), set payment and optional tax/discount, and click Checkout. Print the receipt if needed.</p>
-                <p><strong>Refund:</strong> Go to Orders, find the order, click Refund. Confirm to process the refund.</p>
-                <p><strong>Void order:</strong> Go to Orders, click Void on the order, enter a reason, and confirm. This cannot be undone.</p>
-                <p><strong>Add products:</strong> Go to Management, fill in Name, Price, Stock (and optional category/image), then click Add.</p>
-                <p><strong>Need support?</strong> Use the <strong>Support</strong> link at the bottom of the menu to email us for assistance.</p>
+            <div class="help-body" role="region" aria-labelledby="helpModalTitle">
+                <p class="help-intro">Quick reference for <strong>Vivuo POS</strong> in this demonstration. Use the menu to move between areas; on phones, open the menu from the top bar.</p>
+
+                <section class="help-section" aria-labelledby="help-home-heading">
+                    <h3 class="help-section-title" id="help-home-heading">Home &amp; checkout</h3>
+                    <ul class="help-list">
+                        <li><strong>Browse products</strong> on Home. Use search, category, and sort to find items.</li>
+                        <li><strong>Add to cart</strong> from a product card, then open the <strong>cart</strong> (cart icon on desktop; same on mobile).</li>
+                        <li>In the cart, set <strong>payment method</strong> (cash, card, mobile, other). For <strong>cash</strong>, enter amount tendered to see change.</li>
+                        <li>Set <strong>tax %</strong> and optional <strong>discount</strong> (% or fixed); totals update before you check out.</li>
+                        <li>Tap <strong>Checkout</strong> to complete the sale. Use <strong>Print receipt</strong> if you need a paper copy.</li>
+                    </ul>
+                </section>
+
+                <section class="help-section" aria-labelledby="help-products-heading">
+                    <h3 class="help-section-title" id="help-products-heading">Products</h3>
+                    <p class="help-p">The <strong>Products</strong> page is the full catalog view with the same search, category filter, and sorting as Home. Use it when you only need to browse or confirm items, not necessarily to sell.</p>
+                </section>
+
+                <section class="help-section" aria-labelledby="help-orders-heading">
+                    <h3 class="help-section-title" id="help-orders-heading">Orders, refunds &amp; voids</h3>
+                    <ul class="help-list">
+                        <li><strong>Recent orders</strong> on Home shows the latest activity; open <strong>Orders</strong> for the full list.</li>
+                        <li><strong>Refund</strong> returns payment and puts quantities back in stock for that order. You can add an optional reason.</li>
+                        <li><strong>Void</strong> cancels a completed order, restores stock, and records a reason. It <strong>cannot be undone</strong>—use for mistakes or supervisor-approved cancellations.</li>
+                    </ul>
+                </section>
+
+                <section class="help-section" aria-labelledby="help-mgmt-heading">
+                    <h3 class="help-section-title" id="help-mgmt-heading">Management (catalog)</h3>
+                    <ul class="help-list">
+                        <li>Add items with <strong>Name</strong>, <strong>Price</strong>, and <strong>Stock</strong>. Description and <strong>category</strong> help organize the list.</li>
+                        <li>Upload a <strong>product image</strong> (JPG, PNG, WebP; max 5&nbsp;MB).</li>
+                        <li>Edit or remove products from the list below the form. Changes apply to this demo session’s data.</li>
+                    </ul>
+                </section>
+
+                <section class="help-section" aria-labelledby="help-plans-heading">
+                    <h3 class="help-section-title" id="help-plans-heading">Plans &amp; contact</h3>
+                    <p class="help-p">Open <strong>Plans</strong> in the menu to compare tiers (demo pricing). To reach us on WhatsApp, use any of the contact buttons there or open:
+                        <a class="help-inline-link" href="https://wa.me/6587625331?text=Hi%2C%20I%27d%20like%20help%20with%20Vivuo%20POS." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>.
+                    </p>
+                    <p class="help-p">Email support: use the <strong>Support</strong> link in the footer of the side menu.</p>
+                </section>
+
+                <div class="help-callout" role="note">
+                    <p class="help-callout-title">About this demo</p>
+                    <p class="help-callout-text">Data is for practice only—not connected to live sales. Refreshing the page or resetting the environment may clear sample data depending on how the app is hosted. For production use, back up your database and follow your organization’s policies.</p>
+                </div>
             </div>
-            <div class="modal-actions" style="margin-top: 16px;">
-                <button type="button" onclick="closeHelpModal()" class="save-btn">Got it</button>
+            <div class="help-modal-footer">
+                <button type="button" onclick="closeHelpModal()" class="save-btn help-modal-done">Close</button>
             </div>
         </div>
     </div>
