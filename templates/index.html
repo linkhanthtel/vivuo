@@ -540,59 +540,86 @@
         <div class="modal-content help-modal-content">
             <div class="modal-header help-modal-header">
                 <div class="help-modal-header-text">
-                    <p class="help-modal-eyebrow">Guide</p>
-                    <h2 id="helpModalTitle">Help &amp; how it works</h2>
+                    <p class="help-modal-eyebrow">Vivuo POS · Demo</p>
+                    <h2 id="helpModalTitle">Help</h2>
                 </div>
                 <button type="button" class="close-modal help-modal-close" onclick="closeHelpModal()" aria-label="Close help">&times;</button>
             </div>
             <div class="help-body" role="region" aria-labelledby="helpModalTitle">
-                <p class="help-intro">Quick reference for <strong>Vivuo POS</strong> in this demonstration. Use the menu to move between areas; on phones, open the menu from the top bar.</p>
+                <div class="help-intro-shell">
+                    <p class="help-intro">Quick reference for this workspace. Use the <strong>side menu</strong> to switch pages. On phones, tap the <strong>menu</strong> in the top bar first.</p>
+                </div>
 
-                <section class="help-section" aria-labelledby="help-home-heading">
-                    <h3 class="help-section-title" id="help-home-heading">Home &amp; checkout</h3>
-                    <ul class="help-list">
-                        <li><strong>Browse products</strong> on Home. Use search, category, and sort to find items.</li>
-                        <li><strong>Add to cart</strong> from a product card, then open the <strong>cart</strong> (cart icon on desktop; same on mobile).</li>
-                        <li>In the cart, set <strong>payment method</strong> (cash, card, mobile, other). For <strong>cash</strong>, enter amount tendered to see change.</li>
-                        <li>Set <strong>tax %</strong> and optional <strong>discount</strong> (% or fixed); totals update before you check out.</li>
-                        <li>Tap <strong>Checkout</strong> to complete the sale. Use <strong>Print receipt</strong> if you need a paper copy.</li>
-                    </ul>
-                </section>
+                <div class="help-howto" aria-labelledby="help-howto-heading">
+                    <div class="help-howto-head">
+                        <h2 id="help-howto-heading" class="help-howto-title">How to use</h2>
+                        <p class="help-howto-lead">Jump to a topic or read top to bottom the first time you explore.</p>
+                    </div>
 
-                <section class="help-section" aria-labelledby="help-products-heading">
-                    <h3 class="help-section-title" id="help-products-heading">Products</h3>
-                    <p class="help-p">The <strong>Products</strong> page is the full catalog view with the same search, category filter, and sorting as Home. Use it when you only need to browse or confirm items, not necessarily to sell.</p>
-                </section>
+                    <nav class="help-toc" aria-label="Jump to help topics">
+                        <a href="#help-topic-home" class="help-toc-link">Checkout</a>
+                        <a href="#help-topic-products" class="help-toc-link">Products</a>
+                        <a href="#help-topic-orders" class="help-toc-link">Orders</a>
+                        <a href="#help-topic-mgmt" class="help-toc-link">Catalog</a>
+                        <a href="#help-topic-plans" class="help-toc-link">Plans &amp; contact</a>
+                    </nav>
 
-                <section class="help-section" aria-labelledby="help-orders-heading">
-                    <h3 class="help-section-title" id="help-orders-heading">Orders, refunds &amp; voids</h3>
-                    <ul class="help-list">
-                        <li><strong>Recent orders</strong> on Home shows the latest activity; open <strong>Orders</strong> for the full list.</li>
-                        <li><strong>Refund</strong> returns payment and puts quantities back in stock for that order. You can add an optional reason.</li>
-                        <li><strong>Void</strong> cancels a completed order, restores stock, and records a reason. It <strong>cannot be undone</strong>—use for mistakes or supervisor-approved cancellations.</li>
-                    </ul>
-                </section>
+                    <section id="help-topic-home" class="help-topic" tabindex="-1" aria-labelledby="help-home-heading">
+                        <h3 class="help-topic-label" id="help-home-heading"><span class="help-topic-num" aria-hidden="true">01</span> Home &amp; checkout</h3>
+                        <div class="help-topic-body">
+                            <ol class="help-steps">
+                                <li><span class="help-step-title">Find products</span> Use search, category, and sort on Home.</li>
+                                <li><span class="help-step-title">Build the cart</span> Add from a card, then open the cart (icon in the header).</li>
+                                <li><span class="help-step-title">Payment &amp; math</span> Pick a payment method. For cash, enter <strong>amount tendered</strong> to see change.</li>
+                                <li><span class="help-step-title">Tax &amp; discount</span> Set tax % and optional % or fixed discount; totals update first.</li>
+                                <li><span class="help-step-title">Finish</span> Tap <strong>Checkout</strong>, then print the receipt if you need it.</li>
+                            </ol>
+                        </div>
+                    </section>
 
-                <section class="help-section" aria-labelledby="help-mgmt-heading">
-                    <h3 class="help-section-title" id="help-mgmt-heading">Management (catalog)</h3>
-                    <ul class="help-list">
-                        <li>Add items with <strong>Name</strong>, <strong>Price</strong>, and <strong>Stock</strong>. Description and <strong>category</strong> help organize the list.</li>
-                        <li>Upload a <strong>product image</strong> (JPG, PNG, WebP; max 5&nbsp;MB).</li>
-                        <li>Edit or remove products from the list below the form. Changes apply to this demo session’s data.</li>
-                    </ul>
-                </section>
+                    <section id="help-topic-products" class="help-topic" tabindex="-1" aria-labelledby="help-products-heading">
+                        <h3 class="help-topic-label" id="help-products-heading"><span class="help-topic-num" aria-hidden="true">02</span> Products page</h3>
+                        <div class="help-topic-body">
+                            <p class="help-topic-text">Same filters as Home, in a full-page catalog. Best for browsing or checking details without opening the cart.</p>
+                        </div>
+                    </section>
 
-                <section class="help-section" aria-labelledby="help-plans-heading">
-                    <h3 class="help-section-title" id="help-plans-heading">Plans &amp; contact</h3>
-                    <p class="help-p">Open <strong>Plans</strong> in the menu to compare tiers (demo pricing). To reach us on WhatsApp, use any of the contact buttons there or open:
-                        <a class="help-inline-link" href="https://wa.me/6587625331?text=Hi%2C%20I%27d%20like%20help%20with%20Vivuo%20POS." target="_blank" rel="noopener noreferrer">Message on WhatsApp</a>.
-                    </p>
-                    <p class="help-p">Email support: use the <strong>Support</strong> link in the footer of the side menu.</p>
-                </section>
+                    <section id="help-topic-orders" class="help-topic" tabindex="-1" aria-labelledby="help-orders-heading">
+                        <h3 class="help-topic-label" id="help-orders-heading"><span class="help-topic-num" aria-hidden="true">03</span> Orders, refunds &amp; voids</h3>
+                        <div class="help-topic-body">
+                            <ul class="help-list help-list--plain">
+                                <li><strong>Recent orders</strong> on Home lists the latest; <strong>Orders</strong> has the full history.</li>
+                                <li><strong>Refund</strong> restores stock and reverses the sale; reason optional.</li>
+                                <li><strong>Void</strong> cancels the order and restores stock with a required reason. <strong class="help-emphasis">Cannot be undone</strong>—use only when your policy allows.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section id="help-topic-mgmt" class="help-topic" tabindex="-1" aria-labelledby="help-mgmt-heading">
+                        <h3 class="help-topic-label" id="help-mgmt-heading"><span class="help-topic-num" aria-hidden="true">04</span> Management (catalog)</h3>
+                        <div class="help-topic-body">
+                            <ul class="help-list help-list--plain">
+                                <li>Required: <strong>Name</strong>, <strong>Price</strong>, <strong>Stock</strong>. Optional: description and <strong>category</strong>.</li>
+                                <li>Images: <strong>JPG, PNG, WebP</strong>, max <strong>5&nbsp;MB</strong> per file.</li>
+                                <li>Edit or remove items in the list under the form. Changes apply to this session’s demo data.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section id="help-topic-plans" class="help-topic" tabindex="-1" aria-labelledby="help-plans-heading">
+                        <h3 class="help-topic-label" id="help-plans-heading"><span class="help-topic-num" aria-hidden="true">05</span> Plans &amp; contact</h3>
+                        <div class="help-topic-body">
+                            <p class="help-topic-text">Open <strong>Plans</strong> in the menu for tier comparison (demo pricing). WhatsApp:
+                                <a class="help-inline-link" href="https://wa.me/6587625331?text=Hi%2C%20I%27d%20like%20help%20with%20Vivuo%20POS." target="_blank" rel="noopener noreferrer">Message us</a>.
+                                Email: <strong>Support</strong> in the menu footer.
+                            </p>
+                        </div>
+                    </section>
+                </div>
 
                 <div class="help-callout" role="note">
-                    <p class="help-callout-title">About this demo</p>
-                    <p class="help-callout-text">Data is for practice only—not connected to live sales. Refreshing the page or resetting the environment may clear sample data depending on how the app is hosted. For production use, back up your database and follow your organization’s policies.</p>
+                    <p class="help-callout-title">Demo only</p>
+                    <p class="help-callout-text">Not connected to live sales. Data may reset if you refresh or redeploy. For production, keep backups and follow your organization’s rules.</p>
                 </div>
             </div>
             <div class="help-modal-footer">
