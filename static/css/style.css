@@ -3559,3 +3559,201 @@ a.plan-btn {
         display: none !important;
     }
 }
+
+/* ============================================================
+   Inventory management UI
+   ============================================================ */
+
+/* KPI cards (dashboard) */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.kpi-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+}
+.kpi-value {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--color-ink);
+    line-height: 1.1;
+}
+.kpi-label {
+    margin-top: 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-muted);
+}
+.kpi-card.kpi-warn { border-color: #c08a2e; }
+.kpi-card.kpi-warn .kpi-value { color: #a6701c; }
+.kpi-card.kpi-bad { border-color: var(--color-accent); }
+.kpi-card.kpi-bad .kpi-value { color: var(--color-accent-deep); }
+
+.dashboard-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+@media (max-width: 900px) {
+    .dashboard-columns { grid-template-columns: 1fr; }
+}
+
+/* Inventory tables (low stock, movements) */
+.inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.inv-table th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink-muted);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: 600;
+}
+.inv-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--color-surface-muted);
+    vertical-align: top;
+}
+.inv-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--color-ink-muted);
+}
+.inv-when { white-space: nowrap; color: var(--color-ink-muted); font-size: 12px; }
+.mv-up { color: #2f7d4f; font-weight: 600; }
+.mv-down { color: var(--color-accent-deep); font-weight: 600; }
+.mv-type {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    color: var(--color-ink-muted);
+}
+.mv-type-purchase { border-color: #2f7d4f; color: #2f7d4f; }
+.mv-type-sale { border-color: var(--color-accent); color: var(--color-accent-deep); }
+
+/* Stock badges */
+.stock-badge {
+    margin-left: 8px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 7px;
+    border-radius: 999px;
+}
+.stock-badge-low { background: #f6e7c6; color: #8a5a13; }
+.stock-badge-out { background: #f3d6cb; color: var(--color-accent-deep); }
+.product-sku { font-size: 12px; color: var(--color-ink-muted); margin: 2px 0; }
+.product-cost { font-size: 12px; color: var(--color-ink-muted); font-weight: 400; }
+
+/* Shared form action row */
+.form-actions-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+/* Suppliers */
+.supplier-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+}
+.supplier-name { font-family: var(--font-display); font-size: 17px; margin-bottom: 2px; }
+.supplier-line { font-size: 13px; color: var(--color-ink-muted); }
+.supplier-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--color-ink); margin: 2px 0; }
+.supplier-notes { font-size: 12px; color: var(--color-ink-muted); margin-top: 6px; font-style: italic; }
+
+/* Purchasing */
+.po-lines-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0 8px;
+}
+.po-line {
+    display: grid;
+    grid-template-columns: 2fr 0.8fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.po-line-remove {
+    background: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--color-ink-muted);
+}
+.po-line-remove:hover { border-color: var(--color-accent); color: var(--color-accent-deep); }
+.po-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+    margin-top: 8px;
+    font-size: 15px;
+}
+.po-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+.po-card-head { display: flex; justify-content: space-between; align-items: center; }
+.po-card-head h4 { font-family: var(--font-display); font-size: 17px; }
+.po-card-meta { font-size: 13px; color: var(--color-ink-muted); margin: 4px 0 8px; }
+.po-card-item { display: flex; justify-content: space-between; font-size: 13px; padding: 2px 0; }
+.po-card-notes { font-size: 12px; color: var(--color-ink-muted); margin-top: 8px; font-style: italic; }
+.po-card-actions { display: flex; gap: 10px; margin-top: 12px; }
+.po-badge {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    color: var(--color-ink-muted);
+}
+.po-badge-ordered { border-color: #c08a2e; color: #a6701c; }
+.po-badge-received { border-color: #2f7d4f; color: #2f7d4f; }
+.po-badge-cancelled { color: var(--color-accent-deep); border-color: var(--color-accent); }
+.po-card.po-status-cancelled { opacity: 0.7; }
+
+/* Adjust stock modal */
+.adjust-product-line { font-size: 14px; color: var(--color-ink-muted); margin-bottom: 12px; }
+.adjust-mode-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.adjust-mode-row select { flex: 0 0 auto; }
+.adjust-mode-row input { flex: 1; }
+
+@media (max-width: 600px) {
+    .po-line { grid-template-columns: 1fr 1fr; }
+    .po-line-product { grid-column: 1 / -1; }
+    .supplier-card { flex-direction: column; }
+}
