@@ -56,11 +56,35 @@
                 </a>
             </li>
             <li>
+                <a href="#" class="nav-link" data-page="dashboard">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M3 10.5h4v6H3v-6zM8.5 3.5h3v13h-3v-13zM14 7.5h3v9h-3v-9z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
                 <a href="#" class="nav-link" data-page="management">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path d="M10 3.75V16.25M3.75 10H16.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                     <span>Management</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link" data-page="suppliers">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M2.5 7.5h10v7h-10v-7zM12.5 9.5h3l2 2v3h-5v-5zM5.5 16.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM14.5 16.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Suppliers</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link" data-page="purchasing">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M3 4h2l1.5 9h8l1.5-6H6M7 17a1 1 0 100-2 1 1 0 000 2zM14 17a1 1 0 100-2 1 1 0 000 2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Purchasing</span>
                 </a>
             </li>
             <li>
@@ -280,9 +304,12 @@
                         <form id="productForm">
                             <div class="form-grid">
                                 <input type="text" id="productName" placeholder="Name" required>
-                                <input type="number" id="productPrice" placeholder="Price" step="0.01" required>
-                                <input type="text" id="productDescription" placeholder="Description">
+                                <input type="number" id="productPrice" placeholder="Sell price" step="0.01" required>
+                                <input type="number" id="productCostPrice" placeholder="Cost price" step="0.01" value="0">
                                 <input type="text" id="productCategory" placeholder="Category">
+                                <input type="text" id="productSku" placeholder="SKU">
+                                <input type="text" id="productBarcode" placeholder="Barcode">
+                                <input type="text" id="productDescription" placeholder="Description" class="form-field-full">
                                 <div class="form-field form-field-full image-options-block">
                                     <label class="image-upload-zone" id="productImageUploadZone">
                                         <input type="file" id="productImageFile" accept="image/*" class="image-file-input" aria-label="Choose image">
@@ -295,6 +322,7 @@
                                     </div>
                                 </div>
                                 <input type="number" id="productStock" placeholder="Stock" value="0" required>
+                                <input type="number" id="productReorderPoint" placeholder="Reorder point" value="0" title="Low-stock alert threshold">
                             </div>
                             <button type="submit">Add</button>
                         </form>
@@ -312,6 +340,118 @@
                         </select>
                     </div>
                     <div id="productsManagementContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard (Inventory overview) -->
+        <div class="page" id="page-dashboard" data-page="dashboard">
+            <header class="page-header">
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Inventory</p>
+                    <h1>Dashboard</h1>
+                    <p class="page-lead">Stock value, low-stock alerts, and recent inventory activity.</p>
+                </div>
+                <button id="refreshDashboardBtn" class="refresh-btn">Refresh</button>
+            </header>
+
+            <div class="kpi-grid" id="kpiGrid"></div>
+
+            <div class="dashboard-columns">
+                <div class="section">
+                    <div class="section-head-minimal">
+                        <span class="section-title-minimal">Low stock &amp; reorder</span>
+                    </div>
+                    <div id="lowStockContainer"></div>
+                </div>
+                <div class="section">
+                    <div class="section-head-minimal">
+                        <span class="section-title-minimal">Recent stock movements</span>
+                    </div>
+                    <div id="movementsContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suppliers -->
+        <div class="page" id="page-suppliers" data-page="suppliers">
+            <header class="page-header">
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Vendors</p>
+                    <h1>Suppliers</h1>
+                    <p class="page-lead">Manage the vendors you buy stock from.</p>
+                </div>
+            </header>
+            <div class="management-layout">
+                <div class="section management-form-section">
+                    <div class="product-form">
+                        <form id="supplierForm">
+                            <input type="hidden" id="supplierId">
+                            <div class="form-grid">
+                                <input type="text" id="supplierName" placeholder="Supplier name" required>
+                                <input type="text" id="supplierContact" placeholder="Contact person">
+                                <input type="email" id="supplierEmail" placeholder="Email">
+                                <input type="text" id="supplierPhone" placeholder="Phone">
+                                <input type="text" id="supplierAddress" placeholder="Address" class="form-field-full">
+                                <textarea id="supplierNotes" placeholder="Notes" rows="2" class="form-field-full"></textarea>
+                            </div>
+                            <div class="form-actions-row">
+                                <button type="submit" id="supplierSubmitBtn">Add supplier</button>
+                                <button type="button" id="supplierCancelBtn" class="cancel-btn" style="display:none;">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="section management-list-section">
+                    <div class="section-head-minimal">
+                        <span class="section-title-minimal">Suppliers</span>
+                    </div>
+                    <div id="suppliersContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchasing (Purchase Orders) -->
+        <div class="page" id="page-purchasing" data-page="purchasing">
+            <header class="page-header">
+                <div class="page-header-intro">
+                    <p class="page-eyebrow">Procurement</p>
+                    <h1>Purchasing</h1>
+                    <p class="page-lead">Create purchase orders and receive stock from suppliers.</p>
+                </div>
+            </header>
+            <div class="management-layout">
+                <div class="section management-form-section">
+                    <div class="product-form">
+                        <form id="poForm">
+                            <div class="form-grid">
+                                <select id="poSupplier" class="form-field-full">
+                                    <option value="">No supplier</option>
+                                </select>
+                                <textarea id="poNotes" placeholder="Notes (optional)" rows="2" class="form-field-full"></textarea>
+                            </div>
+                            <div class="po-lines-head">
+                                <span class="section-title-minimal">Items</span>
+                                <button type="button" id="poAddLineBtn" class="refresh-btn">+ Add item</button>
+                            </div>
+                            <div id="poLinesContainer"></div>
+                            <div class="po-total-row">
+                                <span>Estimated total</span>
+                                <strong id="poEstTotal">$0.00</strong>
+                            </div>
+                            <div class="form-actions-row">
+                                <button type="submit" name="draft">Save draft</button>
+                                <button type="submit" name="ordered" class="save-btn">Place order</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="section management-list-section">
+                    <div class="section-head-minimal">
+                        <span class="section-title-minimal">Purchase orders</span>
+                        <button id="refreshPosBtn" class="refresh-btn">Refresh</button>
+                    </div>
+                    <div id="poListContainer"></div>
                 </div>
             </div>
         </div>
@@ -508,9 +648,12 @@
             <form id="editProductForm">
                 <input type="hidden" id="editProductId">
                 <input type="text" id="editProductName" placeholder="Name" required>
-                <input type="number" id="editProductPrice" placeholder="Price" step="0.01" required>
-                <input type="text" id="editProductDescription" placeholder="Description">
+                <input type="number" id="editProductPrice" placeholder="Sell price" step="0.01" required>
+                <input type="number" id="editProductCostPrice" placeholder="Cost price" step="0.01" value="0">
                 <input type="text" id="editProductCategory" placeholder="Category">
+                <input type="text" id="editProductSku" placeholder="SKU">
+                <input type="text" id="editProductBarcode" placeholder="Barcode">
+                <input type="text" id="editProductDescription" placeholder="Description">
                 <div class="form-field form-field-full image-options-block image-options-in-modal">
                     <div class="image-preview-wrap edit-current-wrap" id="editCurrentImageWrap" style="display: none;">
                         <img id="editCurrentImage" class="image-preview-img" alt="Current">
@@ -527,6 +670,7 @@
                     </div>
                 </div>
                 <input type="number" id="editProductStock" placeholder="Stock" required>
+                <input type="number" id="editProductReorderPoint" placeholder="Reorder point" value="0" title="Low-stock alert threshold">
                 <div class="modal-actions">
                     <button type="button" onclick="closeEditModal()" class="cancel-btn">Cancel</button>
                     <button type="submit" class="save-btn">Save</button>
@@ -665,9 +809,45 @@
             </form>
         </div>
     </div>
+
+    <!-- Adjust Stock Modal -->
+    <div id="adjustModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adjust stock</h2>
+                <span class="close-modal" onclick="closeAdjustModal()">&times;</span>
+            </div>
+            <form id="adjustForm">
+                <input type="hidden" id="adjustProductId">
+                <p class="adjust-product-line" id="adjustProductLine"></p>
+                <div class="adjust-mode-row">
+                    <select id="adjustMode" aria-label="Adjustment direction">
+                        <option value="add">Add (+)</option>
+                        <option value="remove">Remove (-)</option>
+                        <option value="set">Set to count</option>
+                    </select>
+                    <input type="number" id="adjustQty" min="0" step="1" placeholder="Quantity" required>
+                </div>
+                <select id="adjustReason" aria-label="Reason">
+                    <option value="">Reason (optional)</option>
+                    <option value="Recount">Recount</option>
+                    <option value="Damaged">Damaged</option>
+                    <option value="Theft / loss">Theft / loss</option>
+                    <option value="Return to supplier">Return to supplier</option>
+                    <option value="Found stock">Found stock</option>
+                    <option value="Other">Other</option>
+                </select>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeAdjustModal()" class="cancel-btn">Cancel</button>
+                    <button type="submit" class="save-btn">Apply</button>
+                </div>
+            </form>
+        </div>
+    </div>
     </div><!-- end app-wrap -->
 
     <script src="/static/js/navigation.js"></script>
     <script src="/static/js/app.js"></script>
+    <script src="/static/js/inventory.js"></script>
 </body>
 </html>
