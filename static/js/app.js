@@ -472,6 +472,10 @@ async function handleAddProduct(e) {
             category: document.getElementById('productCategory').value || null,
             image_url,
             stock,
+            sku: document.getElementById('productSku')?.value || null,
+            barcode: document.getElementById('productBarcode')?.value || null,
+            cost_price: parseFloat(document.getElementById('productCostPrice')?.value) || 0,
+            reorder_point: parseInt(document.getElementById('productReorderPoint')?.value) || 0,
         };
 
         const response = await apiFetch(`${API_BASE}/products`, {
@@ -586,14 +590,17 @@ function renderProductsManagement(containerEl) {
                         <h4 class="product-name">${product.name}</h4>
                         ${product.category ? `<span class="product-category">${product.category}</span>` : ''}
                     </div>
-                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    ${product.sku ? `<div class="product-sku">SKU: ${product.sku}</div>` : ''}
+                    <div class="product-price">$${product.price.toFixed(2)}${(product.cost_price != null && product.cost_price > 0) ? ` <span class="product-cost">cost $${product.cost_price.toFixed(2)}</span>` : ''}</div>
                     ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
                     <div class="product-stock">
                         <span class="stock-label">Stock:</span>
                         <span class="stock-value ${product.stock === 0 ? 'out-of-stock' : ''}">${product.stock}</span>
+                        ${stockBadge(product)}
                     </div>
                     <div class="product-actions">
                         <button class="edit-product-btn" onclick="openEditModal(${product.id})">Edit</button>
+                        <button class="edit-product-btn" onclick="openAdjustModal(${product.id})">Adjust</button>
                         <button class="delete-product-btn" onclick="deleteProduct(${product.id})">Delete</button>
                     </div>
                 </div>
@@ -601,6 +608,16 @@ function renderProductsManagement(containerEl) {
         `;
     }).join('');
 }
+
+/** Small badge showing low-stock / out-of-stock status for a product. */
+function stockBadge(product) {
+    const stock = product.stock || 0;
+    const reorder = product.reorder_point || 0;
+    if (stock <= 0) return '<span class="stock-badge stock-badge-out">Out of stock</span>';
+    if (reorder > 0 && stock <= reorder) return '<span class="stock-badge stock-badge-low">Low</span>';
+    return '';
+}
+window.stockBadge = stockBadge;
 
 async function openEditModal(productId) {
     const product = products.find(p => p.id === productId);
@@ -615,6 +632,14 @@ async function openEditModal(productId) {
     document.getElementById('editProductDescription').value = product.description || '';
     document.getElementById('editProductCategory').value = product.category || '';
     document.getElementById('editProductStock').value = product.stock;
+    const editCost = document.getElementById('editProductCostPrice');
+    if (editCost) editCost.value = product.cost_price != null ? product.cost_price : 0;
+    const editSku = document.getElementById('editProductSku');
+    if (editSku) editSku.value = product.sku || '';
+    const editBarcode = document.getElementById('editProductBarcode');
+    if (editBarcode) editBarcode.value = product.barcode || '';
+    const editReorder = document.getElementById('editProductReorderPoint');
+    if (editReorder) editReorder.value = product.reorder_point != null ? product.reorder_point : 0;
 
     const currentWrap = document.getElementById('editCurrentImageWrap');
     const currentImg = document.getElementById('editCurrentImage');
@@ -674,6 +699,10 @@ async function handleUpdateProduct(e) {
             category: document.getElementById('editProductCategory').value || null,
             image_url,
             stock,
+            sku: document.getElementById('editProductSku')?.value || null,
+            barcode: document.getElementById('editProductBarcode')?.value || null,
+            cost_price: parseFloat(document.getElementById('editProductCostPrice')?.value) || 0,
+            reorder_point: parseInt(document.getElementById('editProductReorderPoint')?.value) || 0,
         };
 
         const response = await apiFetch(`${API_BASE}/products/${productId}`, {
