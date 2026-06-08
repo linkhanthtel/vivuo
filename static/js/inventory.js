@@ -318,9 +318,18 @@ function addPoLine() {
     const row = document.createElement('div');
     row.className = 'po-line';
     row.innerHTML = `
-        <select class="po-line-product">${poProductOptions(null)}</select>
-        <input type="number" class="po-line-qty" min="1" step="1" placeholder="Qty" value="1">
-        <input type="number" class="po-line-cost" min="0" step="0.01" placeholder="Unit cost" value="0">
+        <div class="po-line-field po-line-field-product">
+            <span class="po-line-mobile-label">Product</span>
+            <select class="po-line-product">${poProductOptions(null)}</select>
+        </div>
+        <div class="po-line-field po-line-field-qty">
+            <span class="po-line-mobile-label">Qty</span>
+            <input type="number" class="po-line-qty" min="1" step="1" placeholder="Qty" value="1">
+        </div>
+        <div class="po-line-field po-line-field-cost">
+            <span class="po-line-mobile-label">Unit cost</span>
+            <input type="number" class="po-line-cost" min="0" step="0.01" placeholder="Unit cost" value="0">
+        </div>
         <button type="button" class="po-line-remove" aria-label="Remove line">&times;</button>
     `;
     container.appendChild(row);
