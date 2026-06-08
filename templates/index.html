@@ -420,27 +420,41 @@
                     <p class="page-lead">Create purchase orders and receive stock from suppliers.</p>
                 </div>
             </header>
-            <div class="management-layout">
+            <div class="management-layout management-layout--purchasing">
                 <div class="section management-form-section">
-                    <div class="product-form">
-                        <form id="poForm">
-                            <div class="form-grid">
-                                <select id="poSupplier" class="form-field-full">
-                                    <option value="">No supplier</option>
-                                </select>
-                                <textarea id="poNotes" placeholder="Notes (optional)" rows="2" class="form-field-full"></textarea>
+                    <div class="product-form po-form-wrap">
+                        <form id="poForm" class="po-form">
+                            <div class="form-grid po-form-meta">
+                                <label class="form-field-full po-field">
+                                    <span class="po-field-label">Supplier</span>
+                                    <select id="poSupplier">
+                                        <option value="">No supplier</option>
+                                    </select>
+                                </label>
+                                <label class="form-field-full po-field">
+                                    <span class="po-field-label">Notes</span>
+                                    <textarea id="poNotes" placeholder="Optional notes for this order" rows="2"></textarea>
+                                </label>
                             </div>
                             <div class="po-lines-head">
-                                <span class="section-title-minimal">Items</span>
-                                <button type="button" id="poAddLineBtn" class="refresh-btn">+ Add item</button>
+                                <span class="section-title-minimal">Line items</span>
+                                <button type="button" id="poAddLineBtn" class="refresh-btn po-add-line-btn">+ Add item</button>
                             </div>
-                            <div id="poLinesContainer"></div>
+                            <div class="po-lines-table" role="group" aria-label="Purchase order line items">
+                                <div class="po-line po-line--header" aria-hidden="true">
+                                    <span class="po-line-col-product">Product</span>
+                                    <span class="po-line-col-qty">Qty</span>
+                                    <span class="po-line-col-cost">Unit cost</span>
+                                    <span class="po-line-col-action"></span>
+                                </div>
+                                <div id="poLinesContainer"></div>
+                            </div>
                             <div class="po-total-row">
                                 <span>Estimated total</span>
                                 <strong id="poEstTotal">$0.00</strong>
                             </div>
-                            <div class="form-actions-row">
-                                <button type="submit" name="draft">Save draft</button>
+                            <div class="form-actions-row po-form-actions">
+                                <button type="submit" name="draft" class="po-btn-secondary">Save draft</button>
                                 <button type="submit" name="ordered" class="save-btn">Place order</button>
                             </div>
                         </form>
