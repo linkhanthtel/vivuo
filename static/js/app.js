@@ -437,10 +437,17 @@ function filterAndSortProducts(page = 'home') {
     if (page === 'management') {
         renderProductsManagement(containerEl);
     } else if (page === 'page') {
-        renderProducts(containerEl);
+        renderProducts(containerEl, 'catalog');
     } else {
-        renderProducts();
+        renderProducts(containerEl, 'shop');
     }
+}
+
+function refreshProductCardViews() {
+    const homeContainer = document.getElementById('productsContainer');
+    const catalogContainer = document.getElementById('productsPageContainer');
+    if (homeContainer) renderProducts(homeContainer, 'shop');
+    if (catalogContainer) renderProducts(catalogContainer, 'catalog');
 }
 
 async function handleAddProduct(e) {
@@ -502,14 +509,18 @@ async function handleAddProduct(e) {
     }
 }
 
-function renderProducts(containerEl = null) {
+function renderProducts(containerEl = null, mode = 'shop') {
     const container = containerEl || document.getElementById('productsContainer');
     if (!container) return;
+
+    const isShop = mode === 'shop' || container.id === 'productsContainer';
     
     if (filteredProducts.length === 0) {
         const isHomeEmpty = (container.id === 'productsContainer' && products.length === 0);
         if (isHomeEmpty) {
-            container.innerHTML = '<div class="empty-state"><p class="empty-state-title">No products yet</p><p class="empty-state-text">Add your first product in <strong>Management</strong> (menu) so you can start making sales.</p></div>';
+            container.innerHTML = '<div class="empty-state"><p class="empty-state-title">Nothing to sell yet</p><p class="empty-state-text">Products will appear here once they are added in <strong>Management</strong>.</p></div>';
+        } else if (isShop) {
+            container.innerHTML = '<p class="empty-cart">No matching products. Try another search or category.</p>';
         } else {
             container.innerHTML = '<p class="empty-cart">No products found. Try a different search or filter.</p>';
         }
@@ -519,9 +530,9 @@ function renderProducts(containerEl = null) {
     container.innerHTML = filteredProducts.map(product => {
         const cartItem = cart.find(item => item.product_id === product.id);
         const quantity = cartItem ? cartItem.quantity : 0;
-        
-        return `
-            <div class="product-card" data-product-id="${product.id}">
+        const inStock = product.stock > 0;
+        const cardClass = isShop ? 'product-card product-card--shop' : 'product-card';
+        const overlayHtml = isShop ? '' : `
                 <div class="product-card-overlay">
                     <button class="control-btn edit-btn" onclick="openEditModal(${product.id})" title="Edit">
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -533,7 +544,47 @@ function renderProducts(containerEl = null) {
                             <path d="M2 4h12M6 4V2a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v2m2 0v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4h8zM6 7.333v4M10 7.333v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                         </svg>
                     </button>
-                </div>
+                </div>`;
+        const stockHtml = isShop
+            ? `<span class="stock-badge ${inStock ? 'stock-badge--available' : 'stock-badge--sold-out'}">${inStock ? 'In stock' : 'Sold out'}</span>`
+            : `<div class="product-stock">
+                        <span class="stock-label">Quantity:</span>
+                        <span class="stock-value ${product.stock === 0 ? 'out-of-stock' : ''}">${product.stock}</span>
+                    </div>`;
+        const actionsHtml = isShop
+            ? (quantity > 0
+                ? `<div class="product-actions product-actions--shop">
+                        <div class="shop-cart-row">
+                            <span class="shop-in-cart-label">In your cart</span>
+                            <div class="quantity-control quantity-control--shop">
+                                <button type="button" aria-label="Remove one ${product.name}" onclick="updateCartQuantity(${product.id}, -1)">−</button>
+                                <span aria-live="polite">${quantity}</span>
+                                <button type="button" aria-label="Add one ${product.name}" onclick="updateCartQuantity(${product.id}, 1)" ${!inStock ? 'disabled' : ''}>+</button>
+                            </div>
+                        </div>
+                   </div>`
+                : `<div class="product-actions product-actions--shop">
+                        <button type="button" class="add-to-cart-btn add-to-cart-btn--shop" onclick="addToCart(${product.id})" ${!inStock ? 'disabled' : ''} aria-label="Add ${product.name} to cart">
+                            ${inStock ? 'Add to cart' : 'Sold out'}
+                        </button>
+                   </div>`)
+            : `<div class="product-actions">
+                        ${quantity > 0 ? `
+                            <div class="quantity-control">
+                                <button type="button" onclick="updateCartQuantity(${product.id}, -1)">-</button>
+                                <span>${quantity}</span>
+                                <button type="button" onclick="updateCartQuantity(${product.id}, 1)">+</button>
+                            </div>
+                        ` : ''}
+                        <button type="button" class="add-to-cart-btn" onclick="addToCart(${product.id})" 
+                                ${product.stock === 0 ? 'disabled' : ''}>
+                            ${quantity > 0 ? 'Update Cart' : 'Add to Cart'}
+                        </button>
+                    </div>`;
+        
+        return `
+            <div class="${cardClass}" data-product-id="${product.id}">
+                ${overlayHtml}
                 ${product.image_url ? `
                     <div class="product-image">
                         <img src="${product.image_url}" alt="${product.name}" onerror="this.style.display='none'">
@@ -544,25 +595,10 @@ function renderProducts(containerEl = null) {
                         <h4 class="product-name">${product.name}</h4>
                         ${product.category ? `<span class="product-category">${product.category}</span>` : ''}
                     </div>
-                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    <div class="product-price product-price--shop">$${product.price.toFixed(2)}</div>
                     ${product.description ? `<p class="product-description">${product.description}</p>` : ''}
-                    <div class="product-stock">
-                        <span class="stock-label">Quantity:</span>
-                        <span class="stock-value ${product.stock === 0 ? 'out-of-stock' : ''}">${product.stock}</span>
-                    </div>
-                    <div class="product-actions">
-                        ${quantity > 0 ? `
-                            <div class="quantity-control">
-                                <button onclick="updateCartQuantity(${product.id}, -1)">-</button>
-                                <span>${quantity}</span>
-                                <button onclick="updateCartQuantity(${product.id}, 1)">+</button>
-                            </div>
-                        ` : ''}
-                        <button class="add-to-cart-btn" onclick="addToCart(${product.id})" 
-                                ${product.stock === 0 ? 'disabled' : ''}>
-                            ${quantity > 0 ? 'Update Cart' : 'Add to Cart'}
-                        </button>
-                    </div>
+                    ${stockHtml}
+                    ${actionsHtml}
                 </div>
             </div>
         `;
@@ -777,7 +813,7 @@ function addToCart(productId) {
     }
     
     renderCart();
-    renderProducts();
+    refreshProductCardViews();
 }
 
 function updateCartQuantity(productId, change) {
@@ -796,13 +832,13 @@ function updateCartQuantity(productId, change) {
     }
     
     renderCart();
-    renderProducts();
+    refreshProductCardViews();
 }
 
 function removeFromCart(productId) {
     cart = cart.filter(item => item.product_id !== productId);
     renderCart();
-    renderProducts();
+    refreshProductCardViews();
 }
 
 function getCartSubtotal() {
