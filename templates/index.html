@@ -201,13 +201,13 @@
             <span class="demo-strip-dot" aria-hidden="true"></span>
             <span class="demo-strip-text">Demo version 1.0.0</span>
         </div>
-        <!-- Home Page (POS for Cashiers) -->
+        <!-- Home Page (customer checkout) -->
         <div class="page" id="page-home" data-page="home">
             <header class="page-header">
                 <div class="page-header-intro">
-                    <p class="page-eyebrow">Retail</p>
-                    <h1>Point of Sale</h1>
-                    <p class="page-lead">Browse inventory, build a cart, and check out — all using demo data.</p>
+                    <p class="page-eyebrow">Shop</p>
+                    <h1>Choose your items</h1>
+                    <p class="page-lead">Browse products, tap to add them to your cart, then check out when you are ready.</p>
                 </div>
                 <button type="button" class="cart-toggle-btn desktop-cart-btn" id="desktopCartBtn" aria-label="Open cart">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -220,20 +220,20 @@
             <div class="products-section-wrapper">
                 <div class="section products-section">
                     <div class="products-top-bar">
-                        <div class="products-controls-compact">
-                            <input type="text" id="searchProducts" class="control-search" placeholder="Search">
-                            <select id="categoryFilter" class="control-select-compact">
-                                <option value="">Category</option>
+                        <div class="products-controls-compact products-controls-compact--shop">
+                            <input type="search" id="searchProducts" class="control-search" placeholder="Search products…" aria-label="Search products">
+                            <select id="categoryFilter" class="control-select-compact" aria-label="Filter by category">
+                                <option value="">All categories</option>
                             </select>
-                            <select id="sortBy" class="control-select-compact">
-                                <option value="name">Name</option>
-                                <option value="price-low">Price ↑</option>
-                                <option value="price-high">Price ↓</option>
-                                <option value="stock">Stock</option>
+                            <select id="sortBy" class="control-select-compact" aria-label="Sort products">
+                                <option value="name">Name A–Z</option>
+                                <option value="price-low">Price: low to high</option>
+                                <option value="price-high">Price: high to low</option>
                             </select>
                         </div>
+                        <p class="shop-hint">Tap <strong>Add to cart</strong> on any item. Use + and − to adjust quantity.</p>
                     </div>
-                    <div id="productsContainer"></div>
+                    <div id="productsContainer" class="products-grid--shop"></div>
                 </div>
             </div>
 
