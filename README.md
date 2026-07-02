@@ -44,6 +44,38 @@ A simple Point of Sale (POS) web app for small businesses. Staff can log in, add
 - Keep the database file (`pos.db`) backed up regularly.
 - Use a process manager (e.g. systemd, supervisor) or a hosting platform so the app restarts if it crashes.
 
+### Deployment (Fly.io)
+
+The app deploys to [Fly.io](https://fly.io) automatically via GitHub Actions: every push to the `main` branch runs the **Fly Deploy** workflow (`.github/workflows/fly-deploy.yml`), which builds and releases the app. This workflow authenticates using a `FLY_API_TOKEN` secret stored in the GitHub repository.
+
+#### Rotating the Fly deploy token
+
+If a deploy fails with `Error: Authenticate: token validation error`, the `FLY_API_TOKEN` secret is missing, expired, or invalid and needs to be replaced:
+
+1. Create a new deploy token (requires `flyctl` installed and being logged in with `fly auth login`):
+   ```bash
+   fly tokens create deploy -a vivuo-pos
+   ```
+2. Copy the full output (including the `FlyV1 ...` prefix) and store it as the GitHub secret:
+   ```bash
+   gh secret set FLY_API_TOKEN --body "PASTE_TOKEN_HERE"
+   ```
+3. Re-run the deploy by pushing to `main` again, or re-running the failed workflow:
+   ```bash
+   gh run rerun <run-id>
+   ```
+
+**Why:** Deploys run in GitHub Actions, which has no access to your local Fly login. It relies entirely on this stored token to authenticate. A valid token is the only thing that lets CI release the app on your behalf.
+
+**When to rotate:**
+
+- The deploy fails with a `token validation error` (expired or invalid token).
+- The token was leaked or accidentally committed/shared — revoke and replace it immediately.
+- You're setting up deployment for the first time and no secret exists yet.
+- As routine hygiene, periodically (e.g. every few months), since deploy tokens are long-lived credentials.
+
+> Tip: install `flyctl` on macOS with `brew install flyctl`. If it's installed but `fly` isn't found, run `brew link flyctl`.
+
 ---
 
 ## For staff (no tech background)
