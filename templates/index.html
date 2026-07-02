@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1c1917">
-    <meta name="description" content="Point of sale demonstration — explore the workflow with sample data.">
-    <title>Vivuo POS · Demo</title>
+    <meta name="description" content="Vivuo — inventory management and point of sale software for retail teams.">
+    <title>Vivuo · Inventory &amp; POS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -18,11 +18,8 @@
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="sidebar-brand">
-                <div class="sidebar-brand-row">
-                    <h2 class="sidebar-logo">POS</h2>
-                    <span class="sidebar-demo-pill" title="Demonstration build">Demo</span>
-                </div>
-                <p class="sidebar-brand-sub">Demo version</p>
+                <h2 class="sidebar-logo">Vivuo</h2>
+                <p class="sidebar-brand-sub">Inventory &amp; point of sale</p>
             </div>
             <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
                 <span></span>
@@ -105,8 +102,9 @@
             </li>
         </ul>
         <footer class="app-footer">
+            <div class="app-footer-line app-footer-brand">Vivuo</div>
             <div class="app-footer-line">v1.1.1</div>
-            <div class="app-footer-line">© 2026 | All rights reserved.</div>
+            <div class="app-footer-line">© 2026 Vivuo. All rights reserved.</div>
             <a href="mailto:linkhanthtel@icloud.com" class="app-footer-support" aria-label="Email support for assistance">Support</a>
         </footer>
     </nav>
@@ -119,8 +117,8 @@
             <span></span>
         </button>
         <div class="mobile-header-center">
-            <span class="mobile-demo-pill">Demo</span>
-            <h1 class="mobile-header-title">POS</h1>
+            <h1 class="mobile-header-title">Vivuo</h1>
+            <p class="mobile-header-tagline">Inventory &amp; POS</p>
         </div>
         <button type="button" class="cart-toggle-btn" id="mobileCartBtn" aria-label="Open cart">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -136,7 +134,7 @@
     <!-- Cart Sidebar (Right Side) -->
     <nav class="cart-sidebar" id="cartSidebar">
         <div class="cart-sidebar-header">
-            <h2 class="cart-sidebar-title">Cart <span class="cart-sidebar-demo-label">Demo</span></h2>
+            <h2 class="cart-sidebar-title">Cart</h2>
             <button class="cart-sidebar-toggle" id="cartSidebarToggle" aria-label="Close cart">
                 <span></span>
                 <span></span>
@@ -197,11 +195,7 @@
     <!-- Main Content Area -->
     <div class="main-content" id="mainContent">
         <div class="main-content-inner">
-        <div class="demo-strip" role="status">
-            <span class="demo-strip-dot" aria-hidden="true"></span>
-            <span class="demo-strip-text">Demo version 1.0.0</span>
-        </div>
-        <!-- Home Page (customer checkout) -->
+        <!-- Home Page (point of sale) -->
         <div class="page" id="page-home" data-page="home">
             <header class="page-header">
                 <div class="page-header-intro">
@@ -251,7 +245,7 @@
                 <div class="page-header-intro">
                     <p class="page-eyebrow">Catalog</p>
                     <h1>Products</h1>
-                    <p class="page-lead">Search and filter the demo product list.</p>
+                    <p class="page-lead">Search and filter your full product catalog.</p>
                 </div>
             </header>
             <div class="section products-section">
@@ -278,7 +272,7 @@
                 <div class="page-header-intro">
                     <p class="page-eyebrow">History</p>
                     <h1>Orders</h1>
-                    <p class="page-lead">Review demo transactions and actions.</p>
+                    <p class="page-lead">Review completed sales, refunds, and voids.</p>
                 </div>
             </header>
             <div class="section orders-section-full">
@@ -295,7 +289,7 @@
                 <div class="page-header-intro">
                     <p class="page-eyebrow">Admin</p>
                     <h1>Management</h1>
-                    <p class="page-lead">Add or edit demo products — changes persist only in this demo session.</p>
+                    <p class="page-lead">Add and update products, stock levels, and catalog details.</p>
                 </div>
             </header>
             <div class="management-layout">
@@ -470,7 +464,7 @@
             </div>
         </div>
 
-        <!-- Plans & pricing (demo showcase) -->
+        <!-- Plans & pricing -->
         <div class="page" id="page-plans" data-page="plans">
             <header class="page-header plans-page-header">
                 <div class="page-header-intro">
@@ -599,7 +593,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="plans-compare-footnote">* Subject to fair use. Demo copy only.</p>
+                <p class="plans-compare-footnote">* Subject to fair use and contract terms.</p>
             </section>
 
             <section class="plans-trust" aria-label="Why teams choose Vivuo">
@@ -619,7 +613,7 @@
                 </div>
             </section>
 
-            <p class="plans-demo-disclaimer">Pricing may vary depending on the regions</p>
+            <p class="plans-pricing-note">Pricing may vary by region and billing currency.</p>
         </div>
 
         </div>
@@ -630,7 +624,8 @@
         <div class="modal-content receipt-modal-content">
             <div id="receiptContent" class="receipt-printable">
                 <h2 class="receipt-title">RECEIPT</h2>
-                <p class="receipt-store">Point of Sale System</p>
+                <p class="receipt-store">Vivuo</p>
+                <p class="receipt-tagline">Inventory &amp; point of sale</p>
                 <p class="receipt-meta">Order #<span id="receiptOrderId"></span> &middot; <span id="receiptDate"></span></p>
                 <hr>
                 <div id="receiptItems"></div>
@@ -698,14 +693,14 @@
         <div class="modal-content help-modal-content">
             <div class="modal-header help-modal-header">
                 <div class="help-modal-header-text">
-                    <p class="help-modal-eyebrow">Vivuo POS · Demo</p>
+                    <p class="help-modal-eyebrow">Vivuo</p>
                     <h2 id="helpModalTitle">Help</h2>
                 </div>
                 <button type="button" class="close-modal help-modal-close" onclick="closeHelpModal()" aria-label="Close help">&times;</button>
             </div>
             <div class="help-body" role="region" aria-labelledby="helpModalTitle">
                 <div class="help-intro-shell">
-                    <p class="help-intro">Quick reference for this workspace. Use the <strong>side menu</strong> to switch pages. On phones, tap the <strong>menu</strong> in the top bar first.</p>
+                    <p class="help-intro">Quick reference for Vivuo. Use the <strong>side menu</strong> to switch between point of sale, inventory, and admin tools. On phones, tap the <strong>menu</strong> in the top bar first.</p>
                 </div>
 
                 <div class="help-howto" aria-labelledby="help-howto-heading">
@@ -759,7 +754,7 @@
                             <ul class="help-list help-list--plain">
                                 <li>Required: <strong>Name</strong>, <strong>Price</strong>, <strong>Stock</strong>. Optional: description and <strong>category</strong>.</li>
                                 <li>Images: <strong>JPG, PNG, WebP</strong>, max <strong>5&nbsp;MB</strong> per file.</li>
-                                <li>Edit or remove items in the list under the form. Changes apply to this session’s demo data.</li>
+                                <li>Edit or remove items in the list under the form. Changes are saved to your catalog immediately.</li>
                             </ul>
                         </div>
                     </section>
@@ -767,8 +762,8 @@
                     <section id="help-topic-plans" class="help-topic" tabindex="-1" aria-labelledby="help-plans-heading">
                         <h3 class="help-topic-label" id="help-plans-heading"><span class="help-topic-num" aria-hidden="true">05</span> Plans &amp; contact</h3>
                         <div class="help-topic-body">
-                            <p class="help-topic-text">Open <strong>Plans</strong> in the menu for tier comparison (demo pricing). WhatsApp:
-                                <a class="help-inline-link" href="https://wa.me/6587625331?text=Hi%2C%20I%27d%20like%20help%20with%20Vivuo%20POS." target="_blank" rel="noopener noreferrer">Message us</a>.
+                            <p class="help-topic-text">Open <strong>Plans</strong> in the menu for tier comparison and pricing. WhatsApp:
+                                <a class="help-inline-link" href="https://wa.me/6587625331?text=Hi%2C%20I%27d%20like%20help%20with%20Vivuo." target="_blank" rel="noopener noreferrer">Message us</a>.
                                 Email: <strong>Support</strong> in the menu footer.
                             </p>
                         </div>
@@ -776,8 +771,8 @@
                 </div>
 
                 <div class="help-callout" role="note">
-                    <p class="help-callout-title">Demo only</p>
-                    <p class="help-callout-text">Not connected to live sales. Data may reset if you refresh or redeploy. For production, keep backups and follow your organization’s rules.</p>
+                    <p class="help-callout-title">Need assistance?</p>
+                    <p class="help-callout-text">Contact <strong>Support</strong> from the menu footer, or message us on WhatsApp. For production deployments, follow your organization’s backup and data retention policies.</p>
                 </div>
             </div>
             <div class="help-modal-footer">

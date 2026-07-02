@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 });
 
-/** Plans page: billing toggle + demo CTA toasts */
+/** Plans page: billing period toggle */
 function initPlansPage() {
     const page = document.getElementById('page-plans');
     const toggle = document.getElementById('plansBillingToggle');
@@ -338,12 +338,6 @@ function initPlansPage() {
         const btn = e.target.closest('.plans-billing-btn');
         if (!btn) return;
         applyPeriod(btn.dataset.period);
-    });
-
-    page.querySelectorAll('button.plan-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            showNotification('This is a demo environment — use Support in the menu for real inquiries.', 'info');
-        });
     });
 }
 

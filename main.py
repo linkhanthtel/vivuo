@@ -457,7 +457,7 @@ class PurchaseOrderResponse(BaseModel):
 
 
 # FastAPI app
-app = FastAPI(title="POS System")
+app = FastAPI(title="Vivuo")
 
 
 @app.middleware("http")
