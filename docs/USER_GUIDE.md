@@ -4,11 +4,11 @@ A short guide for staff with no technical background.
 
 ---
 
-## 1. Log in
+## 1. Open the app
 
 - Open the POS in your browser (the link or address your manager gave you).
-- Enter the username and password provided by your manager.
-- Click **Login**.
+- There is **no login** right now — the app opens straight to the POS screens.
+- If your team adds accounts later, your manager will give you a username and password.
 
 ---
 
