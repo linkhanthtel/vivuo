@@ -22,5 +22,5 @@ RUN mkdir -p static/uploads
 ENV PORT=8080
 EXPOSE 8080
 
-# Run the app
-CMD uvicorn main:app --host 0.0.0.0 --port ${PORT}
+# Run the app (shell form so PORT expands)
+CMD uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}
