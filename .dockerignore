@@ -3,6 +3,11 @@
 venv/
 env/
 
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
 # Git
 .git/
 .gitignore
@@ -12,12 +17,14 @@ env/
 *.sqlite
 *.sqlite3
 
-# Tests and docs (not needed in production image)
+# Tests, docs, and local experiments (not needed in production image)
 tests/
 docs/
+chatbot.py
 .pytest_cache/
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
 
 # IDE and OS
 .vscode/
